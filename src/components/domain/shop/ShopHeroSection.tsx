@@ -24,6 +24,13 @@ interface HeroCategory {
   icon: IconComponent
 }
 
+interface PeekProduct {
+  id: string
+  title: string
+  image: string
+  href?: string
+}
+
 interface ShopHeroSectionProps {
   userName?: string
   savingsAmount?: number
@@ -85,6 +92,24 @@ const defaultCategories: HeroCategory[] = [
     label: 'ایمنی بدن',
     href: '/products?category=immunity',
     icon: ImmunityIcon,
+  },
+]
+
+const DEFAULT_PEEK_PRODUCTS: PeekProduct[] = [
+  {
+    id: 'honey-7-star',
+    title: 'عسل 7 ستاره',
+    image: '/uploads/products/6210b438-1e77-4321-b0c7-945820f0107d.png',
+  },
+  {
+    id: 'olive-oil',
+    title: 'روغن زیتون',
+    image: '/uploads/products/693f932a-4dd6-4a39-a807-972a93a7efb9.png',
+  },
+  {
+    id: 'tea',
+    title: 'چای مبارک',
+    image: '/uploads/products/f463ad13-eec0-4355-a08c-676168b31eeb.png',
   },
 ]
 
@@ -227,41 +252,81 @@ function CategoriesCard({ categories }: { categories: HeroCategory[] }) {
   )
 }
 
-function GuaranteesCard({ href }: { href: string }) {
+function GuaranteesCard({
+  products = DEFAULT_PEEK_PRODUCTS,
+}: {
+  href: string
+  products?: PeekProduct[]
+}) {
   return (
-    <div className={`${CARD_BASE} bg-[#F2F2F2]`}>
-      <h2 className="font-aria mb-5 text-[21px] font-bold text-[#1C1B1F] sm:text-[23px]">
-        نگران اصالت کالا هستی؟
-      </h2>
+    <div className="relative isolate box-border flex h-full w-full max-w-[323px] flex-col overflow-visible rounded-[30px] border-[3px] border-[#161A1D] bg-[#F2F2F2] px-6 py-5">
+      <div className="absolute -top-[1.5px] left-[33px] z-50 flex h-[19px] min-w-[65px] -translate-y-1/2 items-center justify-center rounded-full bg-[#161A1D] px-2.5">
+        <span className="font-ray text-[10px] leading-4 font-bold text-white">
+          +۱,۲۰۰ کالا
+        </span>
+      </div>
 
-      <ul className="flex flex-col gap-[14px]">
-        <li className="flex items-center gap-3">
-          <ShieldIcon className="h-5 w-5 shrink-0 text-black" />
-          <span className="font-ray text-sm font-medium text-[#555555]">
-            ۱۰۰٪ اصالت کالا
-          </span>
-        </li>
+      {/* محتوای داخلی (Frame 231) */}
+      <div className="flex flex-1 flex-col justify-between">
+        {/* عنوان و زیرعنوان (Frame 229) */}
+        <div className="flex flex-col items-start gap-1 text-right">
+          <h2 className="font-aria text-[20px] leading-[26px] font-bold text-[#09090B]">
+            ویترین دیجی سلامت
+          </h2>
+          <p className="font-ray text-[12px] leading-[19px] font-bold text-[#555555]">
+            از تازه‌ترین‌ها تا پرفروش‌ترین‌ها
+          </p>
+        </div>
 
-        <li className="flex items-center gap-3">
-          <span className="flex shrink-0 items-center justify-center rounded-full bg-[#262A2E] text-white">
-            <CheckIcon className="h-5 w-5" />
-          </span>
-          <span className="font-ray text-sm font-medium text-[#555555]">
-            دارای مجوز رسمی سازمان غذا و دارو
-          </span>
-        </li>
+        {/* لیست ۳ محصول (Frame 230) */}
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-[13px]">
+          {products.slice(0, 3).map((item) => (
+            <div
+              key={item.id}
+              className="flex h-[102px] w-[78px] flex-col items-center justify-center gap-[5px] rounded-[12.5px] border border-[#E8E8EA] bg-white px-1.5 py-[5px] sm:w-[80px]"
+            >
+              <div className="relative h-[60px] w-[60px] shrink-0 overflow-hidden rounded-lg bg-[#F7F7F8]">
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  sizes="60px"
+                  className="object-cover"
+                />
+              </div>
+              <span className="font-ray w-full truncate text-center text-[12px] font-semibold text-[#555555]">
+                {item.title}
+              </span>
+            </div>
+          ))}
+        </div>
 
-        <li className="flex items-center gap-3">
-          <ReturnIcon className="h-5 w-5 shrink-0 text-black" />
-          <span className="font-ray text-sm font-medium text-[#555555]">
-            بازگشت رایگان تا ۷ روز
+        <Link
+          href={'/products'}
+          className="flex h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#17171A] text-white transition-colors hover:bg-[#27272A]"
+        >
+          <span className="font-ray text-[15px] leading-6 font-bold">
+            دیدن کل محصولات فروشگاه
           </span>
-        </li>
-      </ul>
-
-      <Link href="legal/platform-rules" className={`${CTA_CLASS} mt-6`}>
-        مشاهده ضمانت‌ها
-      </Link>
+          <svg
+            width="14"
+            height="9"
+            viewBox="0 0 14 9"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="shrink-0"
+            aria-hidden="true"
+          >
+            <path
+              d="M4.5 1L1 4.5M1 4.5L4.5 8M1 4.5H13"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </Link>
+      </div>
     </div>
   )
 }
@@ -278,7 +343,7 @@ const ShopHeroSection = ({
   savingsAmount: providedSavingsAmount,
 }: ShopHeroSectionProps = {}) => {
   const { userInfo } = useUserInfo()
-  const { cartItems, loading, error, isAuthenticated } = useCart()
+  const { cartItems, isAuthenticated } = useCart()
 
   const [apiSavingsAmount, setApiSavingsAmount] = useState<number | null>(null)
   const [savingsLoading, setSavingsLoading] = useState(true)
@@ -393,7 +458,7 @@ const ShopHeroSection = ({
           initialSlide={1}
           spaceBetween={12}
           grabCursor
-          className="!pb-9 [--swiper-pagination-bottom:0px] [--swiper-pagination-bullet-horizontal-gap:4px] [--swiper-pagination-bullet-inactive-color:#161A1D] [--swiper-pagination-bullet-inactive-opacity:0.2] [--swiper-pagination-bullet-size:8px] [--swiper-pagination-color:#161A1D]"
+          className="!pt-2.5 !pb-9 [--swiper-pagination-bottom:0px] [--swiper-pagination-bullet-horizontal-gap:4px] [--swiper-pagination-bullet-inactive-color:#161A1D] [--swiper-pagination-bullet-inactive-opacity:0.2] [--swiper-pagination-bullet-size:8px] [--swiper-pagination-color:#161A1D]"
         >
           {cards.map(({ id, node }) => (
             <SwiperSlide
@@ -589,75 +654,6 @@ function TruckIcon(props: SVGProps<SVGSVGElement>) {
         r="1.6"
         stroke="currentColor"
         strokeWidth={1.5}
-      />
-    </svg>
-  )
-}
-
-function ShieldIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
-      <path
-        d="M12 3.5 19 6v5.1c0 4.3-2.7 7.7-7 9.4-4.3-1.7-7-5.1-7-9.4V6l7-2.5Z"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function CheckIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
-      <path
-        d="m6.5 12.5 3.5 3.5 7.5-8"
-        stroke="currentColor"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function ReturnIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
-      <path
-        d="M8 7H5v3"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M5.2 10a7 7 0 1 1 1.9 7.4"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-      />
-      <path
-        d="M8.5 13.5 6 17l3.5 2"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </svg>
   )
