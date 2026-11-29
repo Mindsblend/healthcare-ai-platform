@@ -3,9 +3,16 @@ import { cookies } from 'next/headers'
 import { requireAuthority } from '@/features/auth/services/sessionService'
 
 export async function POST() {
-  await requireAuthority({ requiredRole: 'USER' })
   try {
-    // Clear the session cookie
+    await requireAuthority({ requiredRole: 'USER' })
+  } catch (error) {
+    return NextResponse.json(
+      { success: false, message: 'Unauthorized' },
+      { status: 401 },
+    )
+  }
+
+  try {
     const cookieStore = await cookies()
     cookieStore.delete('session')
 
@@ -14,7 +21,7 @@ export async function POST() {
       message: 'Logged out successfully',
     })
   } catch (error) {
-    console.error('Logoout error:', error)
+    console.error('Logout error:', error)
     return NextResponse.json(
       { success: false, message: 'Error logging out' },
       { status: 500 },
