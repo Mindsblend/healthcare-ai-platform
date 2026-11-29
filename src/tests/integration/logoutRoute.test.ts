@@ -55,7 +55,6 @@ describe('POST /api/auth/logout', () => {
       success: false,
       message: 'Unauthorized',
     })
-
     expect(cookiesMock).not.toHaveBeenCalled()
     expect(deleteCookieMock).not.toHaveBeenCalled()
   })
