@@ -35,7 +35,7 @@ export default function RecentOrders() {
   const { updateOrder, loading: updating } = useUpdateOrder()
 
   const TAX_RATE = 0.09
-  const FREE_SHIPPING_THRESHOLD = 2_000_000
+  const FREE_SHIPPING_THRESHOLD = 4_000_000
 
   const [orderSubtotal, setOrderSubtotal] = useState(0)
   const [orderTaxAmount, setOrderTaxAmount] = useState(0)

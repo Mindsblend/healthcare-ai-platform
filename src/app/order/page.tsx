@@ -38,7 +38,7 @@ import InformPopup from '@/components/layout/InformPopup'
 // ============================================================
 
 const TAX_RATE = 0.09
-const FREE_SHIPPING_THRESHOLD = 2_000_000
+const FREE_SHIPPING_THRESHOLD = 4_000_000
 const SHIPPING_COST = 300_000
 
 const PAYMENT_METHOD = 'zarinpal' as const
@@ -585,325 +585,472 @@ const CheckoutPage = () => {
           <div className="col-span-1 xl:col-span-2">
             <div className="rounded-2xl border-2 border-[#F2F2F2] bg-white p-5 sm:p-8">
               {/* Address Selection */}
-
-              {hasSavedAddresses && !isAddingNewAddress ? (
-                <>
-                  <div className="mb-6 flex items-center justify-between gap-4">
-                    <h2 className="font-aria text-color-title-on-light text-right text-xl font-bold sm:text-2xl">
-                      انتخاب آدرس
-                    </h2>
-
-                    <button
-                      type="button"
-                      onClick={handleAddNewAddress}
-                      className="font-aria secondary-btn cursor-pointer rounded-[5px] bg-[#161A1D] px-4 text-sm font-bold text-white transition-all hover:bg-[#2A3035]"
-                      style={{ height: '50px' }}
-                    >
-                      ثبت آدرس جدید
-                    </button>
-                  </div>
-
-                  <div className="space-y-4">
-                    {userAddress?.addresses?.map((address: Address) => (
-                      <div
-                        key={address.id}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => handleSelectAddress(address)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            handleSelectAddress(address)
-                          }
-                        }}
-                        className={`cursor-pointer rounded-lg transition hover:bg-gray-50 ${
-                          selectedAddressId === address.id
-                            ? 'border-2 border-black'
-                            : 'border border-[#D9D9D9]'
-                        }`}
-                      >
-                        <div className="p-5">
-                          <div className="font-ray space-y-3 text-sm font-medium text-black sm:text-base">
-                            {address.isDefault && (
-                              <span className="inline-block rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-600">
-                                آدرس پیش‌فرض
-                              </span>
-                            )}
-
-                            <p className="font-bold">{address.address}</p>
-
-                            <div className="flex flex-wrap gap-x-5 gap-y-2">
-                              <span>شهر: {address.city}</span>
-
-                              <span>استان: {address.province}</span>
-                            </div>
-
-                            <p>کد پستی: {toPersianDigit(address.postalCode)}</p>
-
-                            <div className="flex flex-wrap gap-2">
-                              <span>
-                                گیرنده: {address.firstName} {address.lastName}
-                              </span>
-
-                              <span>| {toPersianDigit(address.phone)}</span>
-                            </div>
-                          </div>
+              <div dir="rtl" className="space-y-7">
+                {hasSavedAddresses && !isAddingNewAddress ? (
+                  <>
+                    <div className="flex flex-col gap-4 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                          مرحله نهایی خرید
                         </div>
+                        <h2 className="font-aria text-xl font-extrabold text-slate-900 sm:text-2xl">
+                          آدرس تحویل سفارش
+                        </h2>
+                        <p className="font-ray mt-2 text-sm leading-6 text-slate-500">
+                          آدرسی را که می‌خواهید سفارش به آن ارسال شود انتخاب
+                          کنید.
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <>
-                  {/* New Address Form */}
 
-                  <div className="mb-6 flex items-center justify-between gap-3">
-                    <h2 className="font-aria text-color-title-on-light text-xl font-bold sm:text-2xl">
-                      اطلاعات خرید
-                    </h2>
-
-                    {hasSavedAddresses && (
                       <button
                         type="button"
-                        onClick={handleCancelNewAddress}
-                        className="font-ray rounded-lg border border-gray-300 px-3 py-2 text-sm font-bold transition hover:bg-gray-100"
+                        onClick={handleAddNewAddress}
+                        className="font-aria inline-flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-slate-700 focus:ring-4 focus:ring-slate-900/10 focus:outline-none"
                       >
-                        بازگشت به آدرس‌ها
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          className="h-5 w-5"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                        >
+                          <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+                        </svg>
+                        افزودن آدرس جدید
                       </button>
-                    )}
-                  </div>
+                    </div>
 
-                  <form
-                    className="grid grid-cols-1 gap-4 md:grid-cols-2"
-                    onSubmit={(e) => {
-                      e.preventDefault()
-                      handleSubmit()
-                    }}
+                    <div className="space-y-3">
+                      {userAddress?.addresses?.map((address: Address) => {
+                        const isSelected = selectedAddressId === address.id
+
+                        return (
+                          <button
+                            key={address.id}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => handleSelectAddress(address)}
+                            className={`group w-full cursor-pointer rounded-2xl border p-4 text-right transition-all duration-200 sm:p-5 ${
+                              isSelected
+                                ? 'border-emerald-500 bg-emerald-50/50 shadow-[0_0_0_3px_rgba(16,185,129,0.08)]'
+                                : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/70'
+                            }`}
+                          >
+                            <div className="flex items-start gap-3 sm:gap-4">
+                              <span
+                                className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${isSelected ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-300 bg-white text-transparent group-hover:border-slate-400'}`}
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  viewBox="0 0 20 20"
+                                  fill="none"
+                                  className="h-3.5 w-3.5"
+                                  stroke="currentColor"
+                                  strokeWidth="2.5"
+                                >
+                                  <path
+                                    d="m4.5 10 3.5 3.5 7.5-7"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                </svg>
+                              </span>
+
+                              <span className="min-w-0 flex-1">
+                                <span className="mb-3 flex flex-wrap items-center gap-2">
+                                  <span className="font-aria text-sm font-extrabold text-slate-900 sm:text-base">
+                                    {address.firstName} {address.lastName}
+                                  </span>
+                                  {address.isDefault && (
+                                    <span className="font-ray rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                                      آدرس پیش‌فرض
+                                    </span>
+                                  )}
+                                  {isSelected && (
+                                    <span className="font-ray rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
+                                      انتخاب شده
+                                    </span>
+                                  )}
+                                </span>
+
+                                <span className="flex items-start gap-2 text-sm leading-7 text-slate-600">
+                                  <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    className="mt-1 h-4 w-4 shrink-0 text-slate-400"
+                                    stroke="currentColor"
+                                    strokeWidth="1.7"
+                                  >
+                                    <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                                    <circle cx="12" cy="10" r="2.5" />
+                                  </svg>
+                                  <span>{address.address}</span>
+                                </span>
+
+                                <span className="font-ray mt-3 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-200/80 pt-3 text-xs font-medium text-slate-500 sm:text-sm">
+                                  <span>
+                                    استان:{' '}
+                                    <b className="font-bold text-slate-700">
+                                      {address.province}
+                                    </b>
+                                  </span>
+                                  <span>
+                                    شهر:{' '}
+                                    <b className="font-bold text-slate-700">
+                                      {address.city}
+                                    </b>
+                                  </span>
+                                  <span>
+                                    کد پستی:{' '}
+                                    <b className="font-bold text-slate-700">
+                                      {toPersianDigit(address.postalCode)}
+                                    </b>
+                                  </span>
+                                  <span>
+                                    تلفن:{' '}
+                                    <b
+                                      dir="ltr"
+                                      className="font-bold text-slate-700"
+                                    >
+                                      {toPersianDigit(address.phone)}
+                                    </b>
+                                  </span>
+                                </span>
+                              </span>
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex flex-col gap-3 border-b border-slate-100 pb-6 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-emerald-700">
+                          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                          اطلاعات ارسال
+                        </div>
+                        <h2 className="font-aria text-xl font-extrabold text-slate-900 sm:text-2xl">
+                          {hasSavedAddresses
+                            ? 'ثبت آدرس جدید'
+                            : 'اطلاعات گیرنده و آدرس'}
+                        </h2>
+                        <p className="font-ray mt-2 text-sm leading-6 text-slate-500">
+                          اطلاعات را دقیق وارد کنید تا سفارش بدون مشکل به دستتان
+                          برسد.
+                        </p>
+                      </div>
+
+                      {hasSavedAddresses && (
+                        <button
+                          type="button"
+                          onClick={handleCancelNewAddress}
+                          className="font-ray inline-flex h-10 cursor-pointer items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 sm:self-auto"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            className="h-4 w-4"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                          >
+                            <path
+                              d="m15 18-6-6 6-6M9 12h11"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
+                          بازگشت به آدرس‌ها
+                        </button>
+                      )}
+                    </div>
+
+                    <form
+                      className="space-y-7"
+                      onSubmit={(e) => {
+                        e.preventDefault()
+                        handleSubmit()
+                      }}
+                    >
+                      <section className="space-y-4">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">
+                            ۱
+                          </span>
+                          <h3 className="font-aria text-sm font-extrabold text-slate-800">
+                            مشخصات گیرنده
+                          </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="checkout-firstName"
+                              className="font-ray mb-2 block text-xs font-bold text-slate-600"
+                            >
+                              نام <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              id="checkout-firstName"
+                              name="firstName"
+                              type="text"
+                              autoComplete="given-name"
+                              placeholder="نام گیرنده"
+                              value={shippingInfo.firstName}
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              className={`font-aria h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm font-semibold text-slate-800 transition outline-none placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-4 ${touchedFields.firstName && fieldErrors.firstName ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                            />
+                            {touchedFields.firstName &&
+                              fieldErrors.firstName && (
+                                <p className="font-ray mt-1.5 text-xs text-rose-600">
+                                  {fieldErrors.firstName}
+                                </p>
+                              )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="checkout-lastName"
+                              className="font-ray mb-2 block text-xs font-bold text-slate-600"
+                            >
+                              نام خانوادگی{' '}
+                              <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              id="checkout-lastName"
+                              name="lastName"
+                              type="text"
+                              autoComplete="family-name"
+                              placeholder="نام خانوادگی گیرنده"
+                              value={shippingInfo.lastName}
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              className={`font-aria h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm font-semibold text-slate-800 transition outline-none placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-4 ${touchedFields.lastName && fieldErrors.lastName ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                            />
+                            {touchedFields.lastName && fieldErrors.lastName && (
+                              <p className="font-ray mt-1.5 text-xs text-rose-600">
+                                {fieldErrors.lastName}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="checkout-phone"
+                              className="font-ray mb-2 block text-xs font-bold text-slate-600"
+                            >
+                              شماره تماس{' '}
+                              <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              id="checkout-phone"
+                              name="phone"
+                              type="tel"
+                              inputMode="tel"
+                              autoComplete="tel"
+                              dir="ltr"
+                              placeholder="09xxxxxxxxx"
+                              value={shippingInfo.phone}
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              className={`font-aria h-12 w-full rounded-xl border bg-slate-50 px-4 text-left text-sm font-semibold text-slate-800 transition outline-none placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-4 ${touchedFields.phone && fieldErrors.phone ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                            />
+                            {touchedFields.phone && fieldErrors.phone && (
+                              <p className="font-ray mt-1.5 text-xs text-rose-600">
+                                {fieldErrors.phone}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="checkout-email"
+                              className="font-ray mb-2 block text-xs font-bold text-slate-600"
+                            >
+                              ایمیل{' '}
+                              <span className="text-slate-400">(اختیاری)</span>
+                            </label>
+                            <input
+                              id="checkout-email"
+                              name="email"
+                              type="email"
+                              inputMode="email"
+                              autoComplete="email"
+                              dir="ltr"
+                              placeholder="example@email.com"
+                              value={shippingInfo.email}
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              className={`font-aria h-12 w-full rounded-xl border bg-slate-50 px-4 text-left text-sm font-semibold text-slate-800 transition outline-none placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-4 ${touchedFields.email && fieldErrors.email ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                            />
+                            {touchedFields.email && fieldErrors.email && (
+                              <p className="font-ray mt-1.5 text-xs text-rose-600">
+                                {fieldErrors.email}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </section>
+
+                      <section className="space-y-4">
+                        <div className="flex items-center gap-2">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-xs font-extrabold text-slate-700">
+                            ۲
+                          </span>
+                          <h3 className="font-aria text-sm font-extrabold text-slate-800">
+                            موقعیت و نشانی
+                          </h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                          <div>
+                            <label
+                              htmlFor="checkout-province"
+                              className="font-ray mb-2 block text-xs font-bold text-slate-600"
+                            >
+                              استان <span className="text-rose-500">*</span>
+                            </label>
+                            <select
+                              id="checkout-province"
+                              name="province"
+                              value={shippingInfo.province}
+                              onChange={handleProvinceChange}
+                              onBlur={handleBlur}
+                              className={`font-aria h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm font-semibold text-slate-800 transition outline-none focus:bg-white focus:ring-4 ${touchedFields.province && fieldErrors.province ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                            >
+                              <option value="">استان را انتخاب کنید</option>
+                              {provinces.map((province) => (
+                                <option key={province.id} value={province.name}>
+                                  {province.name}
+                                </option>
+                              ))}
+                            </select>
+                            {touchedFields.province && fieldErrors.province && (
+                              <p className="font-ray mt-1.5 text-xs text-rose-600">
+                                {fieldErrors.province}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="checkout-city"
+                              className="font-ray mb-2 block text-xs font-bold text-slate-600"
+                            >
+                              شهر <span className="text-rose-500">*</span>
+                            </label>
+                            <select
+                              id="checkout-city"
+                              name="city"
+                              value={shippingInfo.city}
+                              onChange={handleCityChange}
+                              onBlur={handleBlur}
+                              disabled={!shippingInfo.province}
+                              className={`font-aria h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm font-semibold text-slate-800 transition outline-none focus:bg-white focus:ring-4 disabled:cursor-not-allowed disabled:opacity-50 ${touchedFields.city && fieldErrors.city ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                            >
+                              <option value="">
+                                {shippingInfo.province
+                                  ? 'شهر را انتخاب کنید'
+                                  : 'ابتدا استان را انتخاب کنید'}
+                              </option>
+                              {availableCities.map((city) => (
+                                <option key={city.id} value={city.name}>
+                                  {city.name}
+                                </option>
+                              ))}
+                            </select>
+                            {touchedFields.city && fieldErrors.city && (
+                              <p className="font-ray mt-1.5 text-xs text-rose-600">
+                                {fieldErrors.city}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="sm:col-span-2">
+                            <label
+                              htmlFor="checkout-address"
+                              className="font-ray mb-2 block text-xs font-bold text-slate-600"
+                            >
+                              آدرس کامل <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              id="checkout-address"
+                              name="address"
+                              type="text"
+                              autoComplete="street-address"
+                              placeholder="خیابان، کوچه، پلاک، واحد و ..."
+                              value={shippingInfo.address}
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              className={`font-aria h-12 w-full rounded-xl border bg-slate-50 px-4 text-sm font-semibold text-slate-800 transition outline-none placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-4 ${touchedFields.address && fieldErrors.address ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                            />
+                            {touchedFields.address && fieldErrors.address && (
+                              <p className="font-ray mt-1.5 text-xs text-rose-600">
+                                {fieldErrors.address}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor="checkout-postalCode"
+                              className="font-ray mb-2 block text-xs font-bold text-slate-600"
+                            >
+                              کد پستی <span className="text-rose-500">*</span>
+                            </label>
+                            <input
+                              id="checkout-postalCode"
+                              name="postalCode"
+                              type="text"
+                              inputMode="numeric"
+                              autoComplete="postal-code"
+                              dir="ltr"
+                              placeholder="۱۰ رقم کد پستی"
+                              value={shippingInfo.postalCode}
+                              onChange={handleChange}
+                              onBlur={handleBlur}
+                              className={`font-aria h-12 w-full rounded-xl border bg-slate-50 px-4 text-left text-sm font-semibold text-slate-800 transition outline-none placeholder:font-normal placeholder:text-slate-400 focus:bg-white focus:ring-4 ${touchedFields.postalCode && fieldErrors.postalCode ? 'border-rose-400 focus:border-rose-400 focus:ring-rose-100' : 'border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/10'}`}
+                            />
+                            {touchedFields.postalCode &&
+                              fieldErrors.postalCode && (
+                                <p className="font-ray mt-1.5 text-xs text-rose-600">
+                                  {fieldErrors.postalCode}
+                                </p>
+                              )}
+                          </div>
+                        </div>
+                      </section>
+                    </form>
+                  </>
+                )}
+
+                {/* Order Notes */}
+                <div className="border-t border-slate-100 pt-6">
+                  <label
+                    htmlFor="checkout-notes"
+                    className="font-ray mb-2 block text-sm font-bold text-slate-700"
                   >
-                    {/* First Name */}
-
-                    <div>
-                      <input
-                        name="firstName"
-                        type="text"
-                        placeholder="نام"
-                        value={shippingInfo.firstName}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className={`font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black ${
-                          touchedFields.firstName && fieldErrors.firstName
-                            ? 'border-2 border-red-500'
-                            : ''
-                        }`}
-                      />
-
-                      {touchedFields.firstName && fieldErrors.firstName && (
-                        <p className="mt-1 text-right text-sm text-red-500">
-                          {fieldErrors.firstName}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Last Name */}
-
-                    <div>
-                      <input
-                        name="lastName"
-                        type="text"
-                        placeholder="نام خانوادگی"
-                        value={shippingInfo.lastName}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className={`font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black ${
-                          touchedFields.lastName && fieldErrors.lastName
-                            ? 'border-2 border-red-500'
-                            : ''
-                        }`}
-                      />
-
-                      {touchedFields.lastName && fieldErrors.lastName && (
-                        <p className="mt-1 text-right text-sm text-red-500">
-                          {fieldErrors.lastName}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Province */}
-
-                    <div>
-                      <select
-                        name="province"
-                        value={shippingInfo.province}
-                        onChange={handleProvinceChange}
-                        onBlur={handleBlur}
-                        className={`font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black ${
-                          touchedFields.province && fieldErrors.province
-                            ? 'border-2 border-red-500'
-                            : ''
-                        }`}
-                      >
-                        <option value="">انتخاب استان</option>
-
-                        {provinces.map((province) => (
-                          <option key={province.id} value={province.name}>
-                            {province.name}
-                          </option>
-                        ))}
-                      </select>
-
-                      {touchedFields.province && fieldErrors.province && (
-                        <p className="mt-1 text-right text-sm text-red-500">
-                          {fieldErrors.province}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* City */}
-
-                    <div>
-                      <select
-                        name="city"
-                        value={shippingInfo.city}
-                        onChange={handleCityChange}
-                        onBlur={handleBlur}
-                        disabled={!shippingInfo.province}
-                        className={`font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black disabled:cursor-not-allowed disabled:opacity-50 ${
-                          touchedFields.city && fieldErrors.city
-                            ? 'border-2 border-red-500'
-                            : ''
-                        }`}
-                      >
-                        <option value="">
-                          {shippingInfo.province
-                            ? 'انتخاب شهر'
-                            : 'ابتدا استان را انتخاب کنید'}
-                        </option>
-
-                        {availableCities.map((city) => (
-                          <option key={city.id} value={city.name}>
-                            {city.name}
-                          </option>
-                        ))}
-                      </select>
-
-                      {touchedFields.city && fieldErrors.city && (
-                        <p className="mt-1 text-right text-sm text-red-500">
-                          {fieldErrors.city}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Email */}
-
-                    <div>
-                      <input
-                        name="email"
-                        type="email"
-                        placeholder="ایمیل"
-                        value={shippingInfo.email}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className={`font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black ${
-                          touchedFields.email && fieldErrors.email
-                            ? 'border-2 border-red-500'
-                            : ''
-                        }`}
-                      />
-
-                      {touchedFields.email && fieldErrors.email && (
-                        <p className="mt-1 text-right text-sm text-red-500">
-                          {fieldErrors.email}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Phone */}
-
-                    <div>
-                      <input
-                        name="phone"
-                        type="tel"
-                        placeholder="شماره تماس"
-                        value={shippingInfo.phone}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        dir="rtl"
-                        className={`font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black ${
-                          touchedFields.phone && fieldErrors.phone
-                            ? 'border-2 border-red-500'
-                            : ''
-                        }`}
-                      />
-
-                      {touchedFields.phone && fieldErrors.phone && (
-                        <p className="mt-1 text-right text-sm text-red-500">
-                          {fieldErrors.phone}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Address */}
-
-                    <div>
-                      <input
-                        name="address"
-                        type="text"
-                        placeholder="آدرس کامل"
-                        value={shippingInfo.address}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className={`font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black ${
-                          touchedFields.address && fieldErrors.address
-                            ? 'border-2 border-red-500'
-                            : ''
-                        }`}
-                      />
-
-                      {touchedFields.address && fieldErrors.address && (
-                        <p className="mt-1 text-right text-sm text-red-500">
-                          {fieldErrors.address}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Postal Code */}
-
-                    <div>
-                      <input
-                        name="postalCode"
-                        type="text"
-                        placeholder="کد پستی"
-                        value={shippingInfo.postalCode}
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                        className={`font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black ${
-                          touchedFields.postalCode && fieldErrors.postalCode
-                            ? 'border-2 border-red-500'
-                            : ''
-                        }`}
-                      />
-
-                      {touchedFields.postalCode && fieldErrors.postalCode && (
-                        <p className="mt-1 text-right text-sm text-red-500">
-                          {fieldErrors.postalCode}
-                        </p>
-                      )}
-                    </div>
-                  </form>
-                </>
-              )}
-
-              {/* Order Notes */}
-
-              <div className="mt-5">
-                <textarea
-                  name="notes"
-                  placeholder="یادداشت سفارش (اختیاری)"
-                  value={shippingInfo.notes}
-                  onChange={handleChange}
-                  rows={3}
-                  className="font-aria text-color-body-on-light w-full rounded-lg bg-[#F2F2F2] p-3 font-bold outline-none focus:ring-2 focus:ring-black"
-                />
+                    توضیحات سفارش{' '}
+                    <span className="font-normal text-slate-400">
+                      (اختیاری)
+                    </span>
+                  </label>
+                  <textarea
+                    id="checkout-notes"
+                    name="notes"
+                    placeholder="اگر نکته‌ای درباره زمان یا نحوه تحویل سفارش دارید، اینجا بنویسید..."
+                    value={shippingInfo.notes}
+                    onChange={handleChange}
+                    rows={3}
+                    className="font-aria w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-7 font-medium text-slate-800 transition outline-none placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
+                  />
+                </div>
               </div>
             </div>
           </div>

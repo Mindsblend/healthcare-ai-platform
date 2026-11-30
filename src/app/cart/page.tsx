@@ -7,7 +7,7 @@ import { useCart } from '@/features/shop/hooks/cart/useCart'
 import AuthModal from '@/components/layout/AuthModal'
 import LoadingBar from '@/components/layout/LoadingBar'
 
-const FREE_SHIPPING_THRESHOLD = 2_000_000
+const FREE_SHIPPING_THRESHOLD = 4_000_000
 
 const formatNumber = (value: number) => value.toLocaleString('fa-IR')
 
