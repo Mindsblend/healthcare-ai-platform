@@ -37,7 +37,7 @@ const Orders = () => {
   const { updateOrder, loading: updating } = useUpdateOrder()
 
   const TAX_RATE = 0.09
-  const FREE_SHIPPING_THRESHOLD = 2_000_000
+  const FREE_SHIPPING_THRESHOLD = 4_000_000
 
   const [orderSubtotal, setOrderSubtotal] = useState<number>(0)
   const [orderTaxAmount, setOrderTaxAmount] = useState<number>(0)

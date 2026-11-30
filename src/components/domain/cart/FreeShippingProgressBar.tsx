@@ -9,7 +9,7 @@ type FreeShippingProgressProps = {
 
 const FreeShippingProgressBar = ({
   subtotal,
-  threshold = 2_000_000,
+  threshold = 4_000_000,
 }: FreeShippingProgressProps) => {
   const progress = Math.min(subtotal / threshold, 1)
   const remaining = Math.max(threshold - subtotal, 0)

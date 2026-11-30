@@ -54,7 +54,7 @@ const AriaFont = localFont({
 
     /* Extra Bold */
     {
-      path: '../../public/fonts/Aria/Aria-ExtraBold.woff2',
+      path: '../../public/fonts/Aria/Aria-UltraBold.woff2',
       weight: '800',
       style: 'normal',
     },
@@ -77,35 +77,35 @@ const RayFont = localFont({
   src: [
     /* Light - 300 */
     {
-      path: '../../public/fonts/Ray/Ray-Light.ttf',
+      path: '../../public/fonts/Ray/Ray-Light.woff2',
       weight: '300',
       style: 'normal',
     },
 
     /* Regular - 400 */
     {
-      path: '../../public/fonts/Ray/Ray.ttf',
+      path: '../../public/fonts/Ray/Ray.woff2',
       weight: '400',
       style: 'normal',
     },
 
     /* Medium - 500 */
     {
-      path: '../../public/fonts/Ray/Ray-Medium.ttf',
+      path: '../../public/fonts/Ray/Ray-Medium.woff2',
       weight: '500',
       style: 'normal',
     },
 
     /* Extra Bold - 700 */
     {
-      path: '../../public/fonts/Ray/Ray-ExtraBold.ttf',
+      path: '../../public/fonts/Ray/Ray-ExtraBold.woff2',
       weight: '700',
       style: 'normal',
     },
 
     /* Heavy - 900 */
     {
-      path: '../../public/fonts/Ray/Ray-Black.ttf',
+      path: '../../public/fonts/Ray/Ray-Black.woff2',
       weight: '900',
       style: 'normal',
     },
