@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 export default function TopBanner() {
   const pathname = usePathname()
 
-  const hiddenPaths = ['/profile', '/cart', '/order']
+  const hiddenPaths = ['/profile', '/cart', '/order', '/auth']
 
   const shouldHideBanner = hiddenPaths.some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),

@@ -62,29 +62,62 @@ const Product = ({ product, variant = 'card' }: Props) => {
   const categoryIcon = product.category?.iconPath || '/images/makeup.webp'
   const hasImage = Boolean(product.image) && product.image.trim() !== ''
 
-  const Price = ({ compact = false }: { compact?: boolean }) => (
-    <div className={`flex ${compact ? 'items-end' : 'items-start'} gap-1`}>
-      <div className="flex flex-col">
-        <div className="flex gap-1.5">
-          {hasDiscount && (
-            <span className="font-ray self-end rounded-full bg-red-100 px-1.5 py-0.5 text-xs font-bold text-red-600">
+  const Price = ({ mode = 'card' }: { mode?: 'card' | 'row' }) => {
+    if (mode === 'row') {
+      return (
+        <div className="flex items-end gap-1">
+          <div className="flex flex-col">
+            {hasDiscount && (
+              <div className="flex items-center gap-1.5">
+                <span className="font-ray self-end rounded-full bg-red-100 px-1.5 py-0.5 text-xs font-bold text-red-600">
+                  {formatPrice(discount)}٪
+                </span>
+                <span className="font-ray text-base text-gray-400 line-through">
+                  {formatPrice(originalPrice)}
+                </span>
+              </div>
+            )}
+
+            <span className="font-aria text-color-title-on-light flex items-center gap-0.5 self-end text-base font-extrabold">
+              {formatPrice(displayedPrice)}
+              <Image
+                src="/images/toman.svg"
+                alt="تومان"
+                width={19}
+                height={19}
+              />
+            </span>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="flex h-[34px] flex-col items-start justify-end sm:h-auto sm:items-end sm:justify-start">
+        {hasDiscount && (
+          <div className="flex h-4 items-center gap-1 sm:h-auto sm:gap-1.5">
+            <span className="font-ray inline-flex h-4 min-w-[34px] items-center justify-center rounded-full bg-[#D32F2F] px-1 text-[10px] leading-4 font-bold text-white sm:h-auto sm:min-w-0 sm:bg-red-100 sm:px-1.5 sm:py-0.5 sm:text-xs sm:text-red-600">
               {formatPrice(discount)}٪
             </span>
-          )}
-          {hasDiscount && (
-            <span className="font-ray text-sm text-gray-400 line-through">
-              {formatPrice(product.price)}
+            <span className="font-ray text-xs leading-[19px] font-medium text-[#C0C2C5] line-through sm:text-sm sm:leading-normal sm:text-gray-400">
+              {formatPrice(originalPrice)}
             </span>
-          )}
-        </div>
+          </div>
+        )}
 
-        <span className="font-aria text-color-title-on-light flex gap-0.5 self-end text-base font-extrabold">
+        <span className="font-aria sm:text-color-title-on-light flex h-[18px] items-center gap-1 text-base leading-[21px] font-bold text-black sm:h-auto sm:gap-0.5 sm:leading-normal sm:font-extrabold">
           {formatPrice(displayedPrice)}
-          <Image src="/images/toman.svg" alt="toman" width={19} height={19} />
+          <Image
+            src="/images/toman.svg"
+            alt="تومان"
+            width={19}
+            height={19}
+            className="h-3.5 w-3.5 sm:h-[19px] sm:w-[19px]"
+          />
         </span>
       </div>
-    </div>
-  )
+    )
+  }
 
   /* ROW VARIANT */
   if (variant === 'row') {
@@ -122,7 +155,7 @@ const Product = ({ product, variant = 'card' }: Props) => {
           </div>
 
           <div className="mt-3 flex items-end justify-between gap-2">
-            <Price compact />
+            <Price mode="row" />
 
             <button
               type="button"
@@ -165,46 +198,46 @@ const Product = ({ product, variant = 'card' }: Props) => {
 
   /* CARD VARIANT */
   return (
-    <article className="bg-page xs:max-w-77.5 flex max-h-min w-full flex-col rounded-[20px] border border-black/25 p-2.5">
+    <article className="flex h-[308px] w-[221px] shrink-0 flex-col rounded-[18px] bg-white p-2 shadow-[0_0_5px_rgba(0,0,0,0.15)] sm:h-auto sm:max-h-min sm:w-full  sm:shrink sm:rounded-[20px] sm:border sm:border-black/25 sm:p-2.5 sm:shadow-none">
       <Link
         href={productUrl}
         aria-label={`مشاهده ${product.title}`}
-        className="block"
+        className="block w-full"
       >
         {hasImage ? (
-          <div className="relative aspect-square w-full overflow-hidden rounded-[16.5px]">
+          <div className="relative h-[178px] w-full overflow-hidden rounded-[12px] bg-[#F2F2F2] sm:aspect-square sm:h-auto sm:rounded-[16.5px]">
             <Image
               src={product.image!}
               alt={product.title}
               fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+              sizes="(max-width: 640px) 205px, (max-width: 1280px) 50vw, 25vw"
               className="object-cover"
             />
 
             <div
-              className="bg-page absolute top-3.5 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full p-2.5"
+              className="bg-page absolute top-3.5 right-4 z-10 hidden h-10 w-10 items-center justify-center rounded-full p-2.5 sm:flex"
               aria-hidden="true"
             >
               <Image src={categoryIcon} alt="" width={20} height={20} />
             </div>
           </div>
         ) : (
-          <div className="relative flex aspect-square w-full items-center justify-center rounded-[16.5px] bg-gray-100">
+          <div className="relative flex h-[178px] w-full items-center justify-center rounded-[12px] bg-[#F2F2F2] sm:aspect-square sm:h-auto sm:rounded-[16.5px] sm:bg-gray-100">
             <div
-              className="bg-page absolute top-3.5 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full p-2.5"
+              className="bg-page absolute top-3.5 right-4 z-10 hidden h-10 w-10 items-center justify-center rounded-full p-2.5 sm:flex"
               aria-hidden="true"
             >
               <Image src={categoryIcon} alt="" width={20} height={20} />
             </div>
 
-            <span className="text-sm text-gray-400">بدون تصویر</span>
+            <span className="text-xs text-gray-400 sm:text-sm">بدون تصویر</span>
           </div>
         )}
       </Link>
 
-      <div className="mt-2.5 flex flex-col gap-4 rounded-[16.5px] bg-[#F2F2F2] px-3 py-3 sm:px-5 sm:py-4 lg:justify-between">
-        <div className="text-color-title-on-light">
-          <h2 className="font-ray text-lg font-extrabold sm:text-xl">
+      <div className="mt-2 flex h-[106px] w-full flex-col justify-between gap-1 rounded-[12px] bg-[#F2F2F2] px-[14px] py-3 sm:mt-2.5 sm:h-auto sm:flex-1 sm:gap-4 sm:rounded-[16.5px] sm:px-5 sm:py-4">
+        <div className="flex flex-col gap-[3px] text-right sm:gap-0.5">
+          <h2 className="font-aria sm:text-color-title-on-light line-clamp-1 text-base font-extrabold text-black sm:line-clamp-none sm:text-xl sm:leading-normal">
             <Link
               href={productUrl}
               className="transition-opacity hover:opacity-80"
@@ -213,13 +246,13 @@ const Product = ({ product, variant = 'card' }: Props) => {
             </Link>
           </h2>
 
-          <p className="font-ray mt-0.5 text-xs font-medium text-[#555555] sm:max-w-75 sm:text-sm">
+          <p className="font-ray line-clamp-1 text-[12px] font-medium text-[#555555] sm:mt-0.5 sm:line-clamp-none sm:max-w-75 sm:text-sm sm:leading-normal">
             {product.solution}
           </p>
         </div>
 
-        <div className="flex w-full items-end justify-between gap-x-2 sm:items-center xl:gap-x-3">
-          <div className="flex flex-col items-start gap-1">
+        <div className="flex w-full items-end justify-start gap-x-2 sm:items-center sm:justify-between xl:gap-x-3">
+          <div className="hidden flex-col items-start gap-1 sm:flex">
             <button
               type="button"
               onClick={handleAddToCart}
@@ -237,7 +270,7 @@ const Product = ({ product, variant = 'card' }: Props) => {
             )}
           </div>
 
-          <Price />
+          <Price mode="card" />
         </div>
       </div>
     </article>

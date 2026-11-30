@@ -583,14 +583,14 @@ const CheckoutPage = () => {
           ================================================== */}
 
           <div className="col-span-1 xl:col-span-2">
-            <div className="rounded-2xl border-2 border-[#D9D9D9] bg-white p-5 sm:p-8">
+            <div className="rounded-2xl border-2 border-[#F2F2F2] bg-white p-5 sm:p-8">
               {/* Address Selection */}
 
               {hasSavedAddresses && !isAddingNewAddress ? (
                 <>
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                  <div className="mb-6 flex items-center justify-between gap-4">
                     <h2 className="font-aria text-color-title-on-light text-right text-xl font-bold sm:text-2xl">
-                      انتخاب آدرس ارسال
+                      انتخاب آدرس
                     </h2>
 
                     <button

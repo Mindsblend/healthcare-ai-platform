@@ -49,9 +49,6 @@ const toPersianDigits = (value: number) => value.toLocaleString('fa-IR')
 
 const CARD_BASE = 'flex h-full w-full flex-col rounded-[30px] p-5 sm:p-6'
 
-const CTA_CLASS =
-  'font-aria mt-auto flex min-h-[50px] items-center justify-center rounded-[17px] bg-[#161A1D] p-2 text-center text-sm font-medium text-white transition-all duration-200 hover:bg-[#262A2E] active:scale-[0.99] sm:text-[15px]'
-
 /* =========================================================
    DEFAULT DATA
 ========================================================= */
@@ -181,7 +178,10 @@ function SavingsCard({
         </span>
       </div>
 
-      <Link href="/products?discounted=1" className={CTA_CLASS}>
+      <Link
+        href="/products?discounted=1"
+        className="font-ray mt-auto flex min-h-[50px] items-center justify-center rounded-[17px] bg-[#161A1D] p-2 text-center text-sm font-medium text-white transition-all duration-200 hover:bg-[#262A2E] active:scale-[0.99] sm:text-[15px]"
+      >
         مشاهده محصولات تخفیف خورده
       </Link>
 
@@ -305,7 +305,7 @@ function GuaranteesCard({
           href={'/products'}
           className="flex h-[44px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#17171A] text-white transition-colors hover:bg-[#27272A]"
         >
-          <span className="font-ray text-[15px] leading-6 font-bold">
+          <span className="font-ray text-[15px] font-medium">
             دیدن کل محصولات فروشگاه
           </span>
           <svg
@@ -390,7 +390,7 @@ const ShopHeroSection = ({
     void fetchSavings()
   }, [fetchSavings, cartItems])
 
-  const displayName = [userInfo?.firstName, userInfo?.lastName]
+  const displayName = [userInfo?.firstName]
     .filter((name): name is string => Boolean(name?.trim()))
     .join(' ')
 
@@ -438,7 +438,7 @@ const ShopHeroSection = ({
 
   return (
     <section className="mx-auto mt-10 mb-8 w-full sm:mt-16 lg:container lg:mt-11">
-      <div className="mx-auto mb-8 flex max-w-3xl flex-col items-center text-center sm:mb-12">
+      <div className="mx-auto mb-5 flex max-w-3xl flex-col items-center text-center sm:mb-8">
         <h1 className="font-aria text-color-title-on-light text-[28px] leading-[1.5] font-extrabold sm:text-[34px] lg:text-[40px]">
           {displayName
             ? `${displayName} عزیز، خوش آمدی`
