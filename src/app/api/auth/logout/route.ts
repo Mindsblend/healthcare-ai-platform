@@ -5,7 +5,7 @@ import { requireAuthority } from '@/features/auth/services/sessionService'
 export async function POST() {
   try {
     await requireAuthority({ requiredRole: 'USER' })
-  } catch (error) {
+  } catch {
     return NextResponse.json(
       { success: false, message: 'Unauthorized' },
       { status: 401 },
