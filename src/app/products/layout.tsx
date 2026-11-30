@@ -5,9 +5,9 @@ import type { Metadata } from 'next'
 import { pageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = pageMetadata({
-  title: 'خرید محصولات سالم و ارگانیک',
+  title: 'خرید محصولات سالم و طبیعی',
   description:
-    'محصولات سالم و ارگانیک را با اطلاعات شفاف، قیمت و شرایط ارسال بررسی و خرید کنید.',
+    'محصولات سالم و طبیعی را با اطلاعات شفاف، قیمت و شرایط ارسال بررسی و خرید کنید.',
   path: '/products',
 })
 

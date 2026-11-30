@@ -1,3 +1,14 @@
+import type { Metadata } from 'next'
+
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata: Metadata = pageMetadata({
+  title: 'شرایط بازگشت کالا',
+  description:
+    'شرایط بازگشت، تعویض و استرداد وجه محصولات دیجی سلامت؛ مهلت بازگشت، کالاهای غیرقابل بازگشت و روند ثبت درخواست.',
+  path: '/legal/return-policy',
+})
+
 const returnPolicyData = [
   {
     title: '۱. شرایط عمومی بازگشت کالا',

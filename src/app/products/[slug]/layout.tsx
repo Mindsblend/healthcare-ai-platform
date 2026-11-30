@@ -69,8 +69,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ? [
             {
               url: image,
-              width: 1200,
-              height: 630,
               alt: product.title,
             },
           ]

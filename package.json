@@ -9,6 +9,7 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "eslint",
+    "og:image": "node scripts/generate-og-image.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --env-file=.env.test ./node_modules/vitest/vitest.mjs",

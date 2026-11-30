@@ -34,6 +34,38 @@ Enable 2-Step Verification on the Google account and use a Google App Password f
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## SEO
+
+The public site URL is controlled by `NEXT_PUBLIC_SITE_URL` and defaults to
+`https://digisalamat.life` in production.
+
+SEO endpoints are implemented as Next.js metadata routes:
+
+- `/robots.txt` — `src/app/robots.ts`
+- `/sitemap.xml` — `src/app/sitemap.ts` (products, collections, articles and legal pages, revalidated hourly)
+- `/manifest.webmanifest` — `src/app/manifest.ts`
+- Open Graph / Twitter metadata — `src/lib/seo.ts` and each route's `layout.tsx`
+- Structured data (Organization, WebSite, Product, Article, FAQ, Breadcrumb) — `src/components/seo/JsonLd.tsx`
+
+Environment variables:
+
+```env
+NEXT_PUBLIC_SITE_URL=https://digisalamat.life
+# Optional: paste only the content value of the verification meta tag
+NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=
+NEXT_PUBLIC_BING_SITE_VERIFICATION=
+```
+
+The default social image lives at `public/og/og-image.png` and can be regenerated
+from the logo with `npm run og:image`.
+
+After deploying the domain:
+
+1. Set `NEXT_PUBLIC_SITE_URL` in the hosting provider's environment variables.
+2. Verify `https://digisalamat.life/robots.txt` and `https://digisalamat.life/sitemap.xml`.
+3. Add the domain to Google Search Console and Bing Webmaster Tools (use the verification variables above), then submit the sitemap.
+4. Make sure alternate hosts (`www`, the Vercel preview domain) redirect with a permanent (301) redirect to `https://digisalamat.life`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

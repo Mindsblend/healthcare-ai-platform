@@ -1,3 +1,14 @@
+import type { Metadata } from 'next'
+
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata: Metadata = pageMetadata({
+  title: 'سیاست حفظ حریم خصوصی',
+  description:
+    'توضیح شفاف داده‌هایی که دیجی سلامت جمع‌آوری می‌کند، دلیل جمع‌آوری، نحوه محافظت و حقوق شما نسبت به داده‌های سلامت.',
+  path: '/legal/privacy-policy',
+})
+
 const privacyPolicyData = [
   {
     title: '۱. تعهد ما به حریم خصوصی',
@@ -143,11 +154,11 @@ const PrivacyPolicy = () => {
   return (
     <div className="container mt-14 xl:mt-28">
       <div className="flex flex-col items-center gap-2 text-center">
-        <h1 className="font-aria max-w-lg text-3xl font-extrabold text-color-title-on-light sm:text-4xl xl:max-w-3xl xl:text-6xl">
+        <h1 className="font-aria text-color-title-on-light max-w-lg text-3xl font-extrabold sm:text-4xl xl:max-w-3xl xl:text-6xl">
           حریم خصوصی
         </h1>
 
-        <p className="font-ray mt-5 max-w-xl text-xs text-color-title-on-light sm:text-sm xl:text-lg">
+        <p className="font-ray text-color-title-on-light mt-5 max-w-xl text-xs sm:text-sm xl:text-lg">
           سیاست محرمانگی داده‌ها — آخرین به‌روزرسانی: ۱۴۰۵/۰۲/۲۵
         </p>
       </div>
@@ -158,7 +169,7 @@ const PrivacyPolicy = () => {
             key={index}
             className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
           >
-            <h2 className="font-aria mb-4 text-xl font-bold text-color-title-on-light sm:text-2xl">
+            <h2 className="font-aria text-color-title-on-light mb-4 text-xl font-bold sm:text-2xl">
               {section.title}
             </h2>
 
@@ -166,7 +177,7 @@ const PrivacyPolicy = () => {
               {section.content.map((item, i) => (
                 <p
                   key={i}
-                  className="font-ray leading-8 text-sm text-gray-700 sm:text-base"
+                  className="font-ray text-sm leading-8 text-gray-700 sm:text-base"
                 >
                   {item}
                 </p>

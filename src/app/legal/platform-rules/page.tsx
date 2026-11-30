@@ -1,3 +1,14 @@
+import type { Metadata } from 'next'
+
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata: Metadata = pageMetadata({
+  title: 'قوانین پلتفرم',
+  description:
+    'شرایط استفاده از دیجی سلامت؛ قوانین حساب کاربری، خرید، محتوا و مسئولیت‌های کاربران و پلتفرم.',
+  path: '/legal/platform-rules',
+})
+
 const rulesData = [
   {
     title: '۱. پذیرش شرایط',

@@ -49,9 +49,9 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     screenshots: [
       {
-        src: '/og/logo.svg',
+        src: '/og/og-image.png',
         sizes: '1200x630',
-        type: 'image/svg+xml',
+        type: 'image/png',
         form_factor: 'wide',
         label: 'دیجی سلامت - فروشگاه محصولات سالم',
       },

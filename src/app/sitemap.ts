@@ -1,163 +1,143 @@
-// src/app/sitemap.ts
-
 import type { MetadataRoute } from 'next'
-import { prisma } from '@/lib/prisma'
 
-const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://example.com'
-).replace(/\/$/, '')
+import { prisma } from '@/lib/prisma'
+import { absoluteUrl, siteUrl } from '@/lib/seo'
+
+/**
+ * Regenerate the sitemap at most once per hour so new products,
+ * collections and articles show up without a redeploy.
+ */
+export const revalidate = 3600
+
+type SitemapEntry = MetadataRoute.Sitemap[number]
+
+type StaticPage = {
+  path: string
+  priority: number
+  changeFrequency: NonNullable<SitemapEntry['changeFrequency']>
+}
+
+const STATIC_PAGES: StaticPage[] = [
+  { path: '/', priority: 1, changeFrequency: 'daily' },
+  { path: '/products', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/blogs', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/collections', priority: 0.8, changeFrequency: 'weekly' },
+  { path: '/ai', priority: 0.7, changeFrequency: 'monthly' },
+  { path: '/legal/privacy-policy', priority: 0.3, changeFrequency: 'yearly' },
+  { path: '/legal/return-policy', priority: 0.3, changeFrequency: 'yearly' },
+  {
+    path: '/legal/medical-disclaimer',
+    priority: 0.3,
+    changeFrequency: 'yearly',
+  },
+  { path: '/legal/ai-transparency', priority: 0.3, changeFrequency: 'yearly' },
+  { path: '/legal/platform-rules', priority: 0.3, changeFrequency: 'yearly' },
+]
+
+function buildStaticEntries(): MetadataRoute.Sitemap {
+  return STATIC_PAGES.map((page) => ({
+    url: `${siteUrl}${page.path === '/' ? '/' : page.path}`,
+    changeFrequency: page.changeFrequency,
+    priority: page.priority,
+  }))
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  /**
-   * -----------------------------------------
-   * Static public pages
-   * -----------------------------------------
-   */
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: SITE_URL,
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-
-    {
-      url: `${SITE_URL}/products`,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-
-    {
-      url: `${SITE_URL}/blogs`,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-
-    {
-      url: `${SITE_URL}/collections`,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-
-    {
-      url: `${SITE_URL}/ai`,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-
-    {
-      url: `${SITE_URL}/legal/privacy-policy`,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-
-    {
-      url: `${SITE_URL}/legal/return-policy`,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-
-    {
-      url: `${SITE_URL}/legal/medical-disclaimer`,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-
-    {
-      url: `${SITE_URL}/legal/ai-transparency`,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-
-    {
-      url: `${SITE_URL}/legal/platform-rules`,
-      changeFrequency: 'yearly',
-      priority: 0.3,
-    },
-  ]
-
-  /**
-   * -----------------------------------------
-   * Products
-   * -----------------------------------------
-   *
-   */
-  const products = await prisma.product.findMany({
-    where: {
-      isActive: true,
-      slug: {
-        not: '',
+  const [products, blogs, collections] = await Promise.allSettled([
+    prisma.product.findMany({
+      where: {
+        isActive: true,
+        slug: { not: '' },
       },
-    },
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-  })
-
-  const productPages: MetadataRoute.Sitemap = products.map((product) => ({
-    url: `${SITE_URL}/products/${encodeURIComponent(product.slug)}`,
-    lastModified: product.updatedAt,
-    changeFrequency: 'weekly',
-    priority: 0.8,
-  }))
-
-  /**
-   * -----------------------------------------
-   * Blogs
-   * -----------------------------------------
-   *
-   */
-  const blogs = await prisma.blog.findMany({
-    where: {
-      slug: {
-        not: '',
+      select: {
+        slug: true,
+        image: true,
+        updatedAt: true,
       },
-    },
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-  })
-
-  const blogPages: MetadataRoute.Sitemap = blogs.map((blog) => ({
-    url: `${SITE_URL}/blogs/${encodeURIComponent(blog.slug)}`,
-    lastModified: blog.updatedAt,
-    changeFrequency: 'monthly',
-    priority: 0.7,
-  }))
-
-  /**
-   * -----------------------------------------
-   * Collections
-   * -----------------------------------------
-   *
-   */
-  const collections = await prisma.collection.findMany({
-    where: {
-      isActive: true,
-      slug: {
-        not: '',
-      },
-    },
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-  })
-
-  const collectionPages: MetadataRoute.Sitemap = collections.map(
-    (collection) => ({
-      url: `${SITE_URL}/collections/${encodeURIComponent(collection.slug)}`,
-      lastModified: collection.updatedAt,
-      changeFrequency: 'weekly',
-      priority: 0.7,
+      orderBy: { updatedAt: 'desc' },
     }),
-  )
 
-  /**
-   * -----------------------------------------
-   * Final sitemap
-   * -----------------------------------------
-   */
-  return [...staticPages, ...productPages, ...blogPages, ...collectionPages]
+    prisma.blog.findMany({
+      where: {
+        slug: { not: '' },
+      },
+      select: {
+        slug: true,
+        image: true,
+        updatedAt: true,
+      },
+      orderBy: { updatedAt: 'desc' },
+    }),
+
+    prisma.collection.findMany({
+      where: {
+        isActive: true,
+        slug: { not: '' },
+      },
+      select: {
+        slug: true,
+        image: true,
+        updatedAt: true,
+      },
+      orderBy: { updatedAt: 'desc' },
+    }),
+  ])
+
+  // The storefront shouldn't lose its whole sitemap because of a transient
+  // database/connection error during build or revalidation.
+  if (products.status === 'rejected') {
+    console.error('[sitemap] Failed to load products:', products.reason)
+  }
+
+  if (blogs.status === 'rejected') {
+    console.error('[sitemap] Failed to load blogs:', blogs.reason)
+  }
+
+  if (collections.status === 'rejected') {
+    console.error('[sitemap] Failed to load collections:', collections.reason)
+  }
+
+  const productPages: MetadataRoute.Sitemap =
+    products.status === 'fulfilled'
+      ? products.value.map((product) => ({
+          url: `${siteUrl}/products/${encodeURIComponent(product.slug)}`,
+          lastModified: product.updatedAt,
+          changeFrequency: 'weekly',
+          priority: 0.8,
+          images: product.image?.trim()
+            ? [absoluteUrl(product.image)]
+            : undefined,
+        }))
+      : []
+
+  const blogPages: MetadataRoute.Sitemap =
+    blogs.status === 'fulfilled'
+      ? blogs.value.map((blog) => ({
+          url: `${siteUrl}/blogs/${encodeURIComponent(blog.slug)}`,
+          lastModified: blog.updatedAt,
+          changeFrequency: 'monthly',
+          priority: 0.7,
+          images: blog.image?.trim() ? [absoluteUrl(blog.image)] : undefined,
+        }))
+      : []
+
+  const collectionPages: MetadataRoute.Sitemap =
+    collections.status === 'fulfilled'
+      ? collections.value.map((collection) => ({
+          url: `${siteUrl}/collections/${encodeURIComponent(collection.slug)}`,
+          lastModified: collection.updatedAt,
+          changeFrequency: 'weekly',
+          priority: 0.7,
+          images: collection.image?.trim()
+            ? [absoluteUrl(collection.image)]
+            : undefined,
+        }))
+      : []
+
+  return [
+    ...buildStaticEntries(),
+    ...productPages,
+    ...blogPages,
+    ...collectionPages,
+  ]
 }
