@@ -8,19 +8,25 @@ import ShopProductsSection from '@/components/domain/shop/ShopProductsSection'
 import ShopBundle from '@/components/domain/shop/ShopBundle'
 import LoadingBar from '@/components/layout/LoadingBar'
 
-// 🎯 The feed category slug after which the bundle should appear
-const TARGET_CATEGORY_SLUG = 'aaa'
-
 export default function Shop() {
   const {
     feedCategories,
     loading: categoriesLoading,
     error: categoriesError,
   } = useFeedCategories()
-  const { collections, loading: collectionsLoading } = useCollections()
+  const {
+    collections,
+    loading: collectionsLoading,
+    error: collectionsError,
+  } = useCollections()
 
-  const activeCollections =
-    collections?.filter((cat) => cat.isActive === true && cat.price > 0) || []
+  // Only render bundles that have a price and at least one product attached.
+  const activeCollections = (collections || []).filter(
+    (collection) =>
+      collection.isActive === true &&
+      collection.price > 0 &&
+      (collection.products?.length ?? 0) > 0,
+  )
 
   const categoriesWithProducts =
     feedCategories?.filter(
@@ -37,21 +43,20 @@ export default function Shop() {
       <ShopHeroSection />
       <ProductCategorySection />
 
-      <LoadingBar loading={isLoading} error={categoriesError}>
-        {categoriesWithProducts.map((category) => {
-          const showBundle = category.slug === TARGET_CATEGORY_SLUG
+      <LoadingBar
+        loading={isLoading}
+        error={categoriesError || collectionsError}
+      >
+        {categoriesWithProducts.map((category) => (
+          <ShopProductsSection
+            key={category.id}
+            title={category.name}
+            description={''}
+            products={category.products}
+          />
+        ))}
 
-          return (
-            <div key={category.id}>
-              <ShopProductsSection
-                title={category.name}
-                description={''}
-                products={category.products}
-              />
-              {/* <ShopBundle collections={activeCollections} />{' '} */}
-            </div>
-          )
-        })}
+        <ShopBundle collections={activeCollections} />
       </LoadingBar>
     </div>
   )

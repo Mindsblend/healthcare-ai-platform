@@ -1,6 +1,8 @@
-import { CollectionSummary } from '../../shop.types'
+import { CollectionWithProducts } from '../../shop.types'
 
-export async function getCollectionsAction(): Promise<CollectionSummary[]> {
+export async function getCollectionsAction(): Promise<
+  CollectionWithProducts[]
+> {
   const res = await fetch('/api/shop/collections', {
     method: 'GET',
     headers: {

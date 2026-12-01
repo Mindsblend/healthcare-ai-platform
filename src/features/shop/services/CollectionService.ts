@@ -2,52 +2,65 @@
 
 import { prisma } from '@/lib/prisma'
 import {
-  CollectionSummary,
+  CollectionWithProducts,
   CollectionDetail,
   CreateCollectionInput,
   UpdateCollectionInput,
 } from '../shop.types'
 
+/**
+ * Shared projection for collection listings that need to render the
+ * products inside each bundle (shop page bundle slider).
+ */
+const collectionWithProductsSelect = {
+  id: true,
+  name: true,
+  slug: true,
+  subtitle: true,
+  description: true,
+  image: true,
+  price: true,
+  featured: true,
+  order: true,
+  isActive: true,
+  createdAt: true,
+  products: {
+    orderBy: { order: 'asc' as const },
+    select: {
+      order: true,
+      product: {
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          description: true,
+          solution: true,
+          image: true,
+          price: true,
+          discount: true,
+          discountedPrice: true,
+        },
+      },
+    },
+  },
+}
+
 export class CollectionService {
-  // Get all collections
-  static async fetchAllCollections(): Promise<CollectionSummary[]> {
+  // Get all collections together with their products
+  static async fetchAllCollections(): Promise<CollectionWithProducts[]> {
     return prisma.collection.findMany({
       where: { isActive: true },
       orderBy: { order: 'asc' },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        subtitle: true,
-        description: true,
-        image: true,
-        price: true,
-        featured: true,
-        order: true,
-        isActive: true,
-        createdAt: true,
-      },
+      select: collectionWithProductsSelect,
     })
   }
 
-  // Get featured collections
-  static async fetchFeaturedCollections(): Promise<CollectionSummary[]> {
+  // Get featured collections together with their products
+  static async fetchFeaturedCollections(): Promise<CollectionWithProducts[]> {
     return prisma.collection.findMany({
       where: { isActive: true, featured: true },
       orderBy: { order: 'asc' },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        subtitle: true,
-        description: true,
-        image: true,
-        price: true,
-        featured: true,
-        order: true,
-        isActive: true,
-        createdAt: true,
-      },
+      select: collectionWithProductsSelect,
     })
   }
 

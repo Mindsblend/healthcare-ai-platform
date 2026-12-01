@@ -6,7 +6,13 @@ import { usePathname } from 'next/navigation'
 export default function TopBanner() {
   const pathname = usePathname()
 
-  const hiddenOnAllDevices = ['/auth', '/order', '/payment', '/dashboard']
+  const hiddenOnAllDevices = [
+    '/auth',
+    '/order',
+    '/payment',
+    '/dashboard',
+    '/collections',
+  ]
 
   const hiddenOnMobile = ['/profile', '/cart']
 
