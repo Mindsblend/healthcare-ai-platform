@@ -15,92 +15,111 @@ interface CollectionCardProps {
     slug: string
   }
   hasDiscount?: boolean
+  href?: string
+  priceLabel?: string
 }
 
 const CollectionCard = ({
   collection,
   hasDiscount = false,
+  href,
+  priceLabel = 'ارزش بازار',
 }: CollectionCardProps) => {
+  const targetHref = href || `/collections/${collection.slug}`
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="group w-full cursor-pointer"
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-20px' }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className="group h-full w-full"
     >
-      <Link href={`/collections/${collection.slug}`} className="block">
-        <div className="overflow-hidden rounded-3xl border border-black/25 p-3 sm:p-4 md:p-5">
-          <div className="relative aspect-square w-full overflow-hidden rounded-lg">
-            <Image
-              src={collection.image}
-              alt={collection.name}
-              fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-            />
+      <Link
+        href={targetHref}
+        className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200/80 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-lg hover:shadow-black/[0.04] focus-visible:ring-2 focus-visible:ring-neutral-950 focus-visible:outline-none sm:rounded-2xl"
+      >
+        {/* Image Container */}
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-neutral-100 sm:aspect-[16/10]">
+          <Image
+            src={collection.image || '/images/placeholder.png'}
+            alt={collection.name}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          />
 
-            <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/30 to-transparent" />
-
-            <div className="absolute right-0 bottom-0 left-0 mb-3 p-4 sm:p-5">
-              <h3 className="font-aria text-[20px] font-bold text-white sm:text-[24px]">
-                {collection.name}
-              </h3>
-              <p className="font-ray mt-1 line-clamp-2 text-sm text-white/80 sm:max-w-[300px] md:max-w-[320px] lg:max-w-[349px]">
-                {collection.description || ''}
-              </p>
+          {/* Discount Badge */}
+          {hasDiscount && (
+            <div className="absolute top-2 left-2 z-10 sm:top-2.5 sm:left-2.5">
+              <span className="font-ray inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[9px] font-semibold text-white shadow-xs sm:px-2.5 sm:py-1 sm:text-[10px]">
+                <Image
+                  src="/images/discount.svg"
+                  alt=""
+                  width={11}
+                  height={11}
+                  className="invert"
+                />
+                تخفیف
+                <span className="hidden sm:inline">ویژه</span>
+              </span>
             </div>
+          )}
+        </div>
 
-            {hasDiscount && (
-              <div className="absolute top-4 left-4 z-10">
-                <span className="flex items-center rounded-full bg-black/80 px-3 py-1 text-xs font-medium text-white">
-                  <Image
-                    src="/images/discount.svg"
-                    alt=""
-                    width={14}
-                    height={14}
-                    className="mr-1.5 invert"
-                  />
-                  تخفیف ویژه
-                </span>
-              </div>
+        {/* Body */}
+        <div className="flex flex-1 flex-col p-2.5 sm:p-4">
+          <div className="mb-2.5 sm:mb-3.5">
+            {/* Subtitle Tag */}
+            {collection.subtitle && (
+              <span className="font-ray mb-1 inline-block max-w-full truncate rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-neutral-600 sm:mb-1.5 sm:rounded-md sm:px-2 sm:text-[11px]">
+                {collection.subtitle}
+              </span>
+            )}
+
+            {/* Title */}
+            <h3 className="font-aria line-clamp-2 text-[13px] leading-snug font-bold text-neutral-950 transition-colors group-hover:text-neutral-700 sm:line-clamp-1 sm:text-base">
+              {collection.name}
+            </h3>
+
+            {/* Description (Desktop / Tablet only to keep 2-col mobile clean) */}
+            {collection.description && (
+              <p className="font-ray mt-1 line-clamp-1 text-xs leading-5 text-neutral-500 sm:line-clamp-2">
+                {collection.description}
+              </p>
             )}
           </div>
 
-          <div className="mt-3 px-1 sm:mt-4 md:mt-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-aria text-sm font-semibold text-gray-600">
-                    ارزش بازار:
-                  </span>
-                  <span className="font-aria text-base font-extrabold text-black">
-                    {collection.price?.toLocaleString('fa-IR')} تومان
-                  </span>
-                </div>
-                {collection.subtitle && (
-                  <p className="font-ray mt-1 text-xs text-gray-500">
-                    {collection.subtitle}
-                  </p>
-                )}
+          {/* Compact Footer */}
+          <div className="mt-auto flex items-center justify-between gap-2 pt-1 sm:pt-3">
+            <div className="min-w-0">
+              <div className="flex items-baseline gap-1">
+                <span className="font-aria text-[13px] font-extrabold text-neutral-950 sm:text-base">
+                  {collection.price?.toLocaleString('fa-IR')}
+                </span>
+                <span className="font-ray text-[10px] text-neutral-500 sm:text-[11px]">
+                  تومان
+                </span>
               </div>
+            </div>
 
-              <div
-                className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F2F2F2] px-4 text-sm font-medium text-black transition hover:bg-gray-200 sm:w-auto sm:px-6"
-              >
-                مشاهده مجموعه
-                <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white">
-                  <Image
-                    src="/images/arrow.svg"
-                    alt="arrow"
-                    width={16}
-                    height={16}
-                    className="h-4 w-4"
-                  />
-                </div>
-              </div>
+            {/* Arrow Indicator (Hidden on mobile so price has full width) */}
+            <div
+              aria-hidden="true"
+              className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 transition-all duration-300 group-hover:bg-neutral-950 sm:flex"
+            >
+              <Image
+                src="/images/arrow.svg"
+                alt=""
+                width={14}
+                height={14}
+                className="h-3.5 w-3.5 transition-all duration-300 group-hover:-translate-x-0.5 group-hover:invert"
+              />
             </div>
           </div>
         </div>
       </Link>
-    </motion.div>
+    </motion.article>
   )
 }
 
