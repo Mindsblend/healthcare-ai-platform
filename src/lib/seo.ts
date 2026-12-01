@@ -1,13 +1,38 @@
 import type { Metadata } from 'next'
 
-export const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-).replace(/\/$/, '')
+/** Canonical production domain used when no environment override is set. */
+export const PRODUCTION_SITE_URL = 'https://digisalamat.life'
+
+function resolveSiteUrl() {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+
+  if (configured) {
+    return configured.replace(/\/+$/, '')
+  }
+
+  // Vercel exposes the production domain automatically (without protocol).
+  const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+
+  if (vercelUrl) {
+    return `https://${vercelUrl.replace(/\/+$/, '')}`
+  }
+
+  return process.env.NODE_ENV === 'development'
+    ? 'http://localhost:3000'
+    : PRODUCTION_SITE_URL
+}
+
+export const siteUrl = resolveSiteUrl()
 
 export const siteName = 'دیجی سلامت'
 
-export const defaultDescription =
+export const siteDescription =
   'فروشگاه محصولات سالم و ارگانیک؛ اطلاعات شفاف محصول، خرید مطمئن و انتخاب آگاهانه برای سبک زندگی سالم.'
+
+export const defaultDescription = siteDescription
+
+/** Default social sharing image (1200x630 PNG). */
+export const defaultOgImage = '/og/og-image.png'
 
 export function absoluteUrl(path = '/') {
   return new URL(path, `${siteUrl}/`).toString()
@@ -29,23 +54,37 @@ export function pageMetadata(input: {
   image?: string | null
   type?: 'website' | 'article'
   noIndex?: boolean
+  keywords?: string[]
+  publishedTime?: string
+  modifiedTime?: string
 }): Metadata {
   const description = plainText(input.description, 160) || defaultDescription
 
   const url = absoluteUrl(input.path)
 
-  const images = input.image
+  const image = input.image?.trim() ? absoluteUrl(input.image) : defaultOgImage
+
+  const images = input.image?.trim()
     ? [
         {
-          url: absoluteUrl(input.image),
+          url: image,
           alt: input.title,
         },
       ]
-    : undefined
+    : [
+        {
+          url: image,
+          width: 1200,
+          height: 630,
+          alt: input.title,
+        },
+      ]
 
   return {
     title: input.title,
     description,
+
+    ...(input.keywords?.length ? { keywords: input.keywords } : {}),
 
     alternates: {
       canonical: url,
@@ -56,7 +95,10 @@ export function pageMetadata(input: {
           index: false,
           follow: false,
         }
-      : undefined,
+      : {
+          index: true,
+          follow: true,
+        },
 
     openGraph: {
       title: input.title,
@@ -66,13 +108,19 @@ export function pageMetadata(input: {
       locale: 'fa_IR',
       type: input.type ?? 'website',
       images,
+      ...(input.type === 'article'
+        ? {
+            publishedTime: input.publishedTime,
+            modifiedTime: input.modifiedTime,
+          }
+        : {}),
     },
 
     twitter: {
       card: 'summary_large_image',
       title: input.title,
       description,
-      images,
+      images: [image],
     },
   }
 }

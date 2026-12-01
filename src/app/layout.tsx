@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import '../../globals.css'
 import PageViewTracker from '@/components/layout/PageViewTracker'
@@ -9,7 +9,13 @@ import TopBanner from '@/components/layout/TopBanner'
 import { getSession } from '@/features/auth/services/sessionService'
 import OfflineBanner from '@/components/layout/ConnectionBanner'
 import InstallPromptBanner from '@/components/pwa/InstallPromptBanner'
-import { absoluteUrl, defaultDescription, siteName, siteUrl } from '@/lib/seo'
+import {
+  absoluteUrl,
+  defaultDescription,
+  defaultOgImage,
+  siteName,
+  siteUrl,
+} from '@/lib/seo'
 import { JsonLd } from '@/components/seo/JsonLd'
 
 /* ============================
@@ -114,6 +120,16 @@ const RayFont = localFont({
   display: 'swap',
 })
 
+const googleVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim()
+
+const bingVerification = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim()
+
+export const viewport: Viewport = {
+  themeColor: '#1B2024',
+  colorScheme: 'light',
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
@@ -126,6 +142,30 @@ export const metadata: Metadata = {
 
   applicationName: siteName,
 
+  manifest: '/manifest.webmanifest',
+
+  formatDetection: {
+    telephone: false,
+    email: false,
+    address: false,
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+
+  ...(googleVerification || bingVerification
+    ? {
+        verification: {
+          ...(googleVerification ? { google: googleVerification } : {}),
+          ...(bingVerification
+            ? { other: { 'msvalidate.01': bingVerification } }
+            : {}),
+        },
+      }
+    : {}),
+
   openGraph: {
     type: 'website',
     locale: 'fa_IR',
@@ -135,7 +175,7 @@ export const metadata: Metadata = {
     url: '/',
     images: [
       {
-        url: '/og/logo.svg',
+        url: defaultOgImage,
         width: 1200,
         height: 630,
         alt: `${siteName} | محصولات سالم و ارگانیک`,
@@ -147,7 +187,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${siteName} | محصولات سالم و ارگانیک`,
     description: defaultDescription,
-    images: ['/og/logo.svg'],
+    images: [defaultOgImage],
   },
 }
 
@@ -174,14 +214,24 @@ export default async function RootLayout({
         }
       >
         <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: siteName,
-            url: siteUrl,
-            logo: absoluteUrl('/og/logo.svg'),
-            description: defaultDescription,
-          }}
+          data={[
+            {
+              '@context': 'https://schema.org',
+              '@type': 'Organization',
+              name: siteName,
+              url: siteUrl,
+              logo: absoluteUrl('/icons/icon-512.png'),
+              description: defaultDescription,
+            },
+            {
+              '@context': 'https://schema.org',
+              '@type': 'WebSite',
+              name: siteName,
+              url: siteUrl,
+              inLanguage: 'fa-IR',
+              description: defaultDescription,
+            },
+          ]}
         />
 
         <CartProvider isAuthenticated={Boolean(session)}>

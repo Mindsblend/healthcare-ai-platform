@@ -541,6 +541,23 @@ export interface GetProductBySlugResponse {
 // COLLECTION TYPES
 // ============================================
 
+export interface CollectionProductSummary {
+  id: number
+  title: string
+  slug: string
+  description: string | null
+  solution: string | null
+  image: string | null
+  price: number
+  discount: number | null
+  discountedPrice: number | null
+}
+
+export interface CollectionProductEntry {
+  order: number
+  product: CollectionProductSummary
+}
+
 export interface CollectionSummary {
   id: number
   name: string
@@ -555,6 +572,14 @@ export interface CollectionSummary {
   createdAt: Date
   // optional filtering field
   categoryId?: number
+}
+
+/**
+ * Collection with the products that belong to it.
+ * Used by the shop page bundle slider and the collections API.
+ */
+export interface CollectionWithProducts extends CollectionSummary {
+  products: CollectionProductEntry[]
 }
 
 export interface CollectionDetail extends CollectionSummary {

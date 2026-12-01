@@ -34,7 +34,7 @@ export function isPushConfigured(): boolean {
 
   if (vapidConfigured) {
     webpush.setVapidDetails(
-      process.env.VAPID_SUBJECT || 'mailto:no-reply@digisalamat.ir',
+      process.env.VAPID_SUBJECT || 'mailto:no-reply@digisalamat.life',
       process.env.VAPID_PUBLIC_KEY as string,
       process.env.VAPID_PRIVATE_KEY as string,
     )

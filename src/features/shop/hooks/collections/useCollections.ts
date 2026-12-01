@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react'
 import { getCollectionsAction } from '../../actions/collections/getCollectionsAction'
-import { CollectionSummary } from '../../shop.types'
+import { CollectionWithProducts } from '../../shop.types'
 
 export function useCollections() {
-  const [collections, setCollections] = useState<CollectionSummary[]>([])
+  const [collections, setCollections] = useState<CollectionWithProducts[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 

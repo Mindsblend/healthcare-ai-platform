@@ -1,4 +1,14 @@
+import type { Metadata } from 'next'
 import React from 'react'
+
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata: Metadata = pageMetadata({
+  title: 'سلب مسئولیت پزشکی',
+  description:
+    'دیجی سلامت جایگزین پزشک، کلینیک یا مشاوره تخصصی نیست. محدوده تحلیل هوش مصنوعی و توصیه‌های سلامت را بشناسید.',
+  path: '/legal/medical-disclaimer',
+})
 
 const MedicalDisclaimerData = [
   {

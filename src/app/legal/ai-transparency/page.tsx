@@ -1,4 +1,14 @@
+import type { Metadata } from 'next'
 import React from 'react'
+
+import { pageMetadata } from '@/lib/seo'
+
+export const metadata: Metadata = pageMetadata({
+  title: 'شفافیت هوش مصنوعی',
+  description:
+    'هوش مصنوعی دیجی سلامت چگونه کار می‌کند، چه داده‌هایی استفاده می‌شود، چه محدودیت‌هایی دارد و شما چه حقوقی دارید.',
+  path: '/legal/ai-transparency',
+})
 
 const AITransparencyData = [
   {

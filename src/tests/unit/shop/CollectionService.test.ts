@@ -73,6 +73,25 @@ describe('CollectionService', () => {
           order: true,
           isActive: true,
           createdAt: true,
+          products: {
+            orderBy: { order: 'asc' },
+            select: {
+              order: true,
+              product: {
+                select: {
+                  id: true,
+                  title: true,
+                  slug: true,
+                  description: true,
+                  solution: true,
+                  image: true,
+                  price: true,
+                  discount: true,
+                  discountedPrice: true,
+                },
+              },
+            },
+          },
         },
       })
       expect(result).toEqual(collections)
@@ -113,6 +132,25 @@ describe('CollectionService', () => {
           order: true,
           isActive: true,
           createdAt: true,
+          products: {
+            orderBy: { order: 'asc' },
+            select: {
+              order: true,
+              product: {
+                select: {
+                  id: true,
+                  title: true,
+                  slug: true,
+                  description: true,
+                  solution: true,
+                  image: true,
+                  price: true,
+                  discount: true,
+                  discountedPrice: true,
+                },
+              },
+            },
+          },
         },
       })
     })

@@ -97,16 +97,19 @@ const DEFAULT_PEEK_PRODUCTS: PeekProduct[] = [
     id: 'honey-7-star',
     title: 'عسل 7 ستاره',
     image: '/uploads/products/6210b438-1e77-4321-b0c7-945820f0107d.png',
+    href: '/products/عسل-زنده-دانش-7-ستاره',
   },
   {
     id: 'olive-oil',
     title: 'روغن زیتون',
     image: '/uploads/products/693f932a-4dd6-4a39-a807-972a93a7efb9.png',
+    href: '/products/روغن-زیتون',
   },
   {
     id: 'tea',
     title: 'چای مبارک',
     image: '/uploads/products/f463ad13-eec0-4355-a08c-676168b31eeb.png',
+    href: '/products/چای-مبارک',
   },
 ]
 
@@ -281,7 +284,8 @@ function GuaranteesCard({
         {/* لیست ۳ محصول (Frame 230) */}
         <div className="grid grid-cols-3 gap-2.5 sm:gap-[13px]">
           {products.slice(0, 3).map((item) => (
-            <div
+            <Link
+              href={`${item.href}`}
               key={item.id}
               className="flex h-[102px] w-[78px] flex-col items-center justify-center gap-[5px] rounded-[12.5px] border border-[#E8E8EA] bg-white px-1.5 py-[5px] sm:w-[80px]"
             >
@@ -297,7 +301,7 @@ function GuaranteesCard({
               <span className="font-ray w-full truncate text-center text-[12px] font-semibold text-[#555555]">
                 {item.title}
               </span>
-            </div>
+            </Link>
           ))}
         </div>
 
