@@ -127,6 +127,9 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
   const panelId = useId()
   const activeCollectionId = collections[activeIndex]?.id
   const [isPaused, setIsPaused] = useState(false)
+  // هاور ماوس روی باکس پکیج؛ جدا از isPaused تا با finally در افزودن به سبد ریست نشود.
+  const [isHovered, setIsHovered] = useState(false)
+  const isAutoplayPaused = isPaused || isHovered
   const [progressKey, setProgressKey] = useState(0)
 
   useEffect(() => {
@@ -172,10 +175,10 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
     goNext()
   }
 
-  const AUTOPLAY_DURATION = 5000
+  const AUTOPLAY_DURATION = 7000
 
   useEffect(() => {
-    if (collections.length <= 1 || isPaused || reduceMotion) {
+    if (collections.length <= 1 || isAutoplayPaused || reduceMotion) {
       return
     }
 
@@ -188,7 +191,7 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
     activeIndex,
     collections.length,
     goNext,
-    isPaused,
+    isAutoplayPaused,
     reduceMotion,
     progressKey,
   ])
@@ -207,11 +210,15 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
       isAdding ||
       cartLoading ||
       showCartSuccess
-    )
+    ) {
       return
+    }
+
+    setIsPaused(true)
 
     setIsAdding(true)
     setCartError(null)
+
     const added = [...addedProductIds]
 
     try {
@@ -219,16 +226,24 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
         if (added.includes(product.id)) continue
 
         await addToCart(product.id, 1)
+
         added.push(product.id)
         setAddedProductIds([...added])
       }
 
       setAddedProductIds([])
       setShowCartSuccess(true)
-      if (successTimer.current) clearTimeout(successTimer.current)
-      successTimer.current = setTimeout(() => setShowCartSuccess(false), 2500)
+
+      if (successTimer.current) {
+        clearTimeout(successTimer.current)
+      }
+
+      successTimer.current = setTimeout(() => {
+        setShowCartSuccess(false)
+      }, 2500)
     } catch (error) {
       console.error('Failed to add bundle to cart:', error)
+
       setCartError(
         added.length > 0
           ? `${added.length.toLocaleString('fa-IR')} محصول از ${bundleProducts.length.toLocaleString('fa-IR')} محصول اضافه شد؛ برای افزودن باقی محصولات دوباره تلاش کنید.`
@@ -236,6 +251,8 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
       )
     } finally {
       setIsAdding(false)
+
+      setIsPaused(false)
     }
   }
 
@@ -397,7 +414,17 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
       className="container mt-12.5 flex w-full flex-col items-center justify-center gap-3 sm:mt-20 sm:gap-6"
     >
       {/* Frame 231 / Frame 108 - باکس اصلی پکیج */}
-      <div className="w-full rounded-[20px] bg-[#F2F2F2] px-5 py-[22px] sm:rounded-[24px] sm:p-8 xl:min-h-[397px] xl:p-10">
+      <div
+        // با هاور ماوس روی باکس پکیج، اتوپلی و نوار پیشرفت متوقف می‌شود.
+        // برای لمس (موبایل) اعمال نمی‌شود تا حالت هاور گیر نکند.
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') setIsHovered(true)
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') setIsHovered(false)
+        }}
+        className="w-full cursor-pointer rounded-[20px] bg-[#F2F2F2] px-5 py-[22px] sm:rounded-[24px] sm:p-8 xl:min-h-[397px] xl:p-10"
+      >
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id}
@@ -668,8 +695,6 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
       {collections.length > 1 && (
         <div
           className="flex w-full items-center justify-center gap-3 sm:gap-5"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
           onFocus={() => setIsPaused(true)}
           onBlur={(event) => {
             if (
@@ -682,6 +707,8 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
           {/* Previous */}
           <button
             type="button"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
             aria-label="پکیج قبلی"
             onClick={handlePrevious}
             className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-sm ring-1 ring-black/5 transition hover:bg-neutral-100 active:scale-90"
@@ -693,6 +720,8 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
           <div
             role="tablist"
             aria-label="انتخاب پکیج"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
             aria-orientation="horizontal"
             onKeyDown={handleTabsKeyDown}
             className="flex items-center justify-center gap-2.5"
@@ -729,12 +758,14 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                       <span
                         key={`${collection.id}-${progressKey}`}
                         onAnimationEnd={() => {
-                          if (!isPaused && !reduceMotion) {
+                          if (!isAutoplayPaused && !reduceMotion) {
                             goNext()
                           }
                         }}
                         style={{
-                          animationPlayState: isPaused ? 'paused' : 'running',
+                          animationPlayState: isAutoplayPaused
+                            ? 'paused'
+                            : 'running',
                           animationDuration: '5s',
                         }}
                         className="absolute inset-0 origin-right rounded-full bg-black [animation-fill-mode:forwards] [animation-name:bundle-progress] [animation-timing-function:linear] motion-reduce:animate-none"
@@ -750,6 +781,8 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
           <button
             type="button"
             aria-label="پکیج بعدی"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
             onClick={handleNext}
             className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-sm ring-1 ring-black/5 transition hover:bg-neutral-100 active:scale-90"
           >
