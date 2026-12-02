@@ -80,6 +80,16 @@ body {
   }
 }
 
+@keyframes bundle-progress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
 #custom-pagination .swiper-pagination-bullet {
   background-color: #cbcbcb;
   width: 10px;
