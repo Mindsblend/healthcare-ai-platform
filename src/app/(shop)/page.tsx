@@ -6,6 +6,7 @@ import ShopHeroSection from '@/components/domain/shop/ShopHeroSection'
 import ProductCategorySection from '@/components/domain/shop/ProductCategorySection'
 import ShopProductsSection from '@/components/domain/shop/ShopProductsSection'
 import ShopBundle from '@/components/domain/shop/ShopBundle'
+import { Fragment } from 'react/jsx-runtime'
 import LoadingBar from '@/components/layout/LoadingBar'
 
 export default function Shop() {
@@ -14,13 +15,13 @@ export default function Shop() {
     loading: categoriesLoading,
     error: categoriesError,
   } = useFeedCategories()
+
   const {
     collections,
     loading: collectionsLoading,
     error: collectionsError,
   } = useCollections()
 
-  // Only render bundles that have a price and at least one product attached.
   const activeCollections = (collections || []).filter(
     (collection) =>
       collection.isActive === true &&
@@ -47,16 +48,19 @@ export default function Shop() {
         loading={isLoading}
         error={categoriesError || collectionsError}
       >
-        {categoriesWithProducts.map((category) => (
-          <ShopProductsSection
-            key={category.id}
-            title={category.name}
-            description={''}
-            products={category.products}
-          />
-        ))}
+        {categoriesWithProducts.map((category, index) => (
+          <Fragment key={category.id}>
+            <ShopProductsSection
+              title={category.name}
+              description=""
+              products={category.products}
+            />
 
-        <ShopBundle collections={activeCollections} />
+            {index === 0 && activeCollections.length > 0 && (
+              <ShopBundle collections={activeCollections} />
+            )}
+          </Fragment>
+        ))}
       </LoadingBar>
     </div>
   )

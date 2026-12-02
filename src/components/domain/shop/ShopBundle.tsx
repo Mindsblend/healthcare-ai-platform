@@ -9,6 +9,7 @@ import type {
 } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useCart } from '@/features/shop/hooks/cart/useCart'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import type {
   CollectionProductSummary,
@@ -21,6 +22,7 @@ export type BundleCollection = CollectionWithProducts
 
 interface ShopBundleProps {
   collections: BundleCollection[]
+  /** @deprecated افزودن به سبد خرید اکنون داخل خود ShopBundle انجام می‌شود. */
   onAddToCart?: (collection: BundleCollection) => void
 }
 
@@ -99,7 +101,15 @@ const ChevronLeft = () => (
   </svg>
 )
 
-const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
+const ShopBundle = ({ collections }: ShopBundleProps) => {
+  const { addToCart, loading: cartLoading } = useCart()
+  const [isAdding, setIsAdding] = useState(false)
+  const [showCartSuccess, setShowCartSuccess] = useState(false)
+  const [cartError, setCartError] = useState<string | null>(null)
+  const [addedProductIds, setAddedProductIds] = useState<
+    Array<BundleProduct['id']>
+  >([])
+  const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const reduceMotion = useReducedMotion()
   const dotRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -115,6 +125,22 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
   const suppressClick = useRef(false)
   const [isDragging, setIsDragging] = useState(false)
   const panelId = useId()
+  const activeCollectionId = collections[activeIndex]?.id
+  const [isPaused, setIsPaused] = useState(false)
+  const [progressKey, setProgressKey] = useState(0)
+
+  useEffect(() => {
+    setAddedProductIds([])
+    setCartError(null)
+    setShowCartSuccess(false)
+  }, [activeCollectionId])
+
+  useEffect(
+    () => () => {
+      if (successTimer.current) clearTimeout(successTimer.current)
+    },
+    [],
+  )
 
   // اگر تعداد پکیج‌ها بعد از لود تغییر کرد، ایندکس را معتبر نگه می‌داریم.
   useEffect(() => {
@@ -126,13 +152,46 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
   const goTo = useCallback(
     (index: number) => {
       if (collections.length === 0) return
+
       setActiveIndex((index + collections.length) % collections.length)
+      setProgressKey((prev) => prev + 1)
     },
     [collections.length],
   )
 
   const goPrev = useCallback(() => goTo(activeIndex - 1), [activeIndex, goTo])
   const goNext = useCallback(() => goTo(activeIndex + 1), [activeIndex, goTo])
+
+  const handlePrevious = () => {
+    setIsPaused(false)
+    goPrev()
+  }
+
+  const handleNext = () => {
+    setIsPaused(false)
+    goNext()
+  }
+
+  const AUTOPLAY_DURATION = 5000
+
+  useEffect(() => {
+    if (collections.length <= 1 || isPaused || reduceMotion) {
+      return
+    }
+
+    const timer = setTimeout(() => {
+      goNext()
+    }, AUTOPLAY_DURATION)
+
+    return () => clearTimeout(timer)
+  }, [
+    activeIndex,
+    collections.length,
+    goNext,
+    isPaused,
+    reduceMotion,
+    progressKey,
+  ])
 
   if (!collections.length) return null
 
@@ -141,6 +200,47 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
     .slice()
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     .map((item) => item.product)
+
+  const handleAddBundleToCart = async () => {
+    if (
+      bundleProducts.length === 0 ||
+      isAdding ||
+      cartLoading ||
+      showCartSuccess
+    )
+      return
+
+    setIsAdding(true)
+    setCartError(null)
+    const added = [...addedProductIds]
+
+    try {
+      for (const product of bundleProducts) {
+        if (added.includes(product.id)) continue
+
+        await addToCart(product.id, 1)
+        added.push(product.id)
+        setAddedProductIds([...added])
+      }
+
+      setAddedProductIds([])
+      setShowCartSuccess(true)
+      if (successTimer.current) clearTimeout(successTimer.current)
+      successTimer.current = setTimeout(() => setShowCartSuccess(false), 2500)
+    } catch (error) {
+      console.error('Failed to add bundle to cart:', error)
+      setCartError(
+        added.length > 0
+          ? `${added.length.toLocaleString('fa-IR')} محصول از ${bundleProducts.length.toLocaleString('fa-IR')} محصول اضافه شد؛ برای افزودن باقی محصولات دوباره تلاش کنید.`
+          : 'افزودن محصولات باندل به سبد خرید ناموفق بود. دوباره تلاش کنید.',
+      )
+    } finally {
+      setIsAdding(false)
+    }
+  }
+
+  const isCartActionDisabled =
+    isAdding || cartLoading || showCartSuccess || bundleProducts.length === 0
 
   // مجموع ارزش بازار محصولات (قیمت پیش از تخفیف)
   const productsTotalPrice = bundleProducts.reduce(
@@ -264,7 +364,7 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
     }
 
     event.preventDefault()
-    rail.scrollLeft = drag.startScroll + drag.sign * deltaX
+    rail.scrollLeft = drag.startScroll - drag.sign * deltaX
   }
 
   const endRailDrag = (event?: ReactPointerEvent<HTMLDivElement>) => {
@@ -294,7 +394,7 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
       role="region"
       aria-roledescription="carousel"
       aria-label="پکیج‌های پیشنهادی"
-      className="container mx-auto mt-12.5 flex w-full max-w-[1342px] flex-col items-center justify-center gap-6 px-4 sm:mt-20 sm:gap-6 xl:px-0"
+      className="container mt-12.5 flex w-full flex-col items-center justify-center gap-3 sm:mt-20 sm:gap-6"
     >
       {/* Frame 231 / Frame 108 - باکس اصلی پکیج */}
       <div className="w-full rounded-[20px] bg-[#F2F2F2] px-5 py-[22px] sm:rounded-[24px] sm:p-8 xl:min-h-[397px] xl:p-10">
@@ -324,14 +424,9 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
                 </span>
               )}
 
-              <Link
-                href={`/collections/${current.slug}`}
-                className="rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4 focus-visible:ring-offset-[#F2F2F2]"
-              >
-                <h2 className="font-aria text-[22px] leading-[28px] font-bold text-black transition-opacity hover:opacity-70 sm:text-[32px] sm:leading-[42px] sm:font-extrabold xl:text-[36px] xl:leading-[47px]">
-                  {current.name}
-                </h2>
-              </Link>
+              <h2 className="font-aria text-[22px] leading-[28px] font-bold text-black transition-opacity hover:opacity-70 sm:text-[32px] sm:leading-[42px] sm:font-extrabold xl:text-[36px] xl:leading-[47px]">
+                {current.name}
+              </h2>
 
               {(current.description || current.subtitle) && (
                 <p className="font-ray line-clamp-2 max-w-[448px] text-[12px] leading-[19px] font-medium text-[#555555] sm:text-[18px] sm:leading-[29px]">
@@ -342,7 +437,7 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
 
             {/* محصولات پکیج */}
             {bundleProducts.length > 0 && (
-              <div className="flex flex-col gap-[14px] xl:contents">
+              <div dir="rtl" className="flex flex-col gap-[14px] xl:contents">
                 {/* راهنمای سوایپ - فقط موبایل/تبلت */}
                 {bundleProducts.length > 1 && (
                   <div
@@ -350,43 +445,25 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
                     className="flex items-center justify-between gap-3 xl:hidden"
                   >
                     <div className="flex items-center gap-1.5">
+                      <Image
+                        src="/images/light-bulb1.svg"
+                        alt="light bulb"
+                        width={11}
+                        height={15}
+                      />
                       <p className="font-ray text-[13px] leading-[21px] font-bold text-black">
                         برای دیدن هر{' '}
                         {bundleProducts.length.toLocaleString('fa-IR')} محصول به
                         چپ بکشید
                       </p>
-                      <svg
-                        width="11"
-                        height="15"
-                        viewBox="0 0 11 15"
-                        fill="none"
-                        className="shrink-0"
-                      >
-                        <path
-                          d="M5.5 0.5a3.4 3.4 0 0 0-3.4 3.4v3.6L0.6 9.2a1.4 1.4 0 0 0 0.5 2l0.4.2 2.6-1.6a1 1 0 0 1 1 0l2.3 1.4V13a1.5 1.5 0 0 0 3 0V3.9A3.44 3.44 0 0 0 5.5 0.5Z"
-                          fill="#FFE200"
-                        />
-                      </svg>
                     </div>
 
-                    <svg
-                      width="17"
-                      height="18"
-                      viewBox="0 0 17 18"
-                      fill="none"
-                      className="shrink-0"
-                    >
-                      <path
-                        d="M8.2 2.2v6.1a3.4 3.4 0 0 0-1.6-.4 3.3 3.3 0 0 0 0 6.6h4.7a3.5 3.5 0 0 0 3.5-3.5V8.6a1.6 1.6 0 0 0-3.2 0V6.2a1.5 1.5 0 0 0-3 0V3.6a1.4 1.4 0 0 0-2.8 0Z"
-                        fill="currentColor"
-                      />
-                      <path
-                        d="M2.4 1.1 1 2.5m0 0L2.4 3.9M1 2.5h3.2"
-                        stroke="currentColor"
-                        strokeWidth="1.1"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <Image
+                      src="/images/finger-swipe-right.svg"
+                      alt="finger swipe"
+                      width={18}
+                      height={18}
+                    />
                   </div>
                 )}
 
@@ -404,10 +481,10 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
                   }}
                   onClickCapture={handleRailClickCapture}
                   onDragStart={(event) => event.preventDefault()}
-                  className={`-mx-1 flex w-[calc(100%+0.5rem)] snap-x snap-mandatory [scrollbar-width:none] items-stretch gap-[24px] overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 select-none sm:gap-[28px] xl:col-start-2 xl:row-span-2 xl:mx-0 xl:w-full xl:max-w-[775px] xl:shrink-0 xl:gap-[12px] xl:self-center xl:justify-self-end xl:px-0 xl:pt-0 xl:pb-2 [&::-webkit-scrollbar]:hidden ${
+                  className={`bundle-product-rail -mx-1 flex w-[calc(100%+0.5rem)] snap-proximity [scrollbar-width:none] items-stretch gap-[24px] overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 select-none sm:gap-[28px] xl:col-start-2 xl:row-span-2 xl:mx-0 xl:w-full xl:max-w-[775px] xl:shrink-0 xl:gap-[12px] xl:self-center xl:justify-self-end xl:px-0 xl:pt-0 xl:pb-2 [&::-webkit-scrollbar]:hidden ${
                     isDragging
                       ? 'cursor-grabbing'
-                      : 'xl:cursor-grab xl:[&_a]:cursor-grab'
+                      : 'cursor-grab xl:[&_a]:cursor-grab'
                   }`}
                   aria-label={`محصولات ${current.name}`}
                 >
@@ -538,23 +615,43 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
               </div>
 
               <div className="w-full xl:w-auto">
-                {onAddToCart ? (
-                  <button
-                    type="button"
-                    onClick={() => onAddToCart(current)}
-                    aria-label={`افزودن ${current.name} به سبد خرید`}
-                    className="font-ray inline-flex h-[42px] w-full min-w-[149px] cursor-pointer items-center justify-center rounded-[71px] bg-black px-5 text-[14px] leading-[22px] font-bold text-white transition outline-none hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2F2F2] active:scale-[0.98] sm:h-[48px] sm:w-auto sm:text-[16px] sm:leading-[26px]"
+                <button
+                  type="button"
+                  onClick={handleAddBundleToCart}
+                  disabled={isCartActionDisabled}
+                  aria-label={`افزودن پکیج ${current.name} به سبد خرید`}
+                  aria-live="polite"
+                  className={`font-ray inline-flex h-[42px] w-full min-w-[149px] cursor-pointer items-center justify-center gap-2 rounded-[71px] px-5 text-[14px] leading-[22px] font-bold text-white transition outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2F2F2] active:scale-[0.98] sm:h-[48px] sm:w-auto sm:text-[16px] sm:leading-[26px] ${
+                    showCartSuccess
+                      ? 'bg-[#007926]'
+                      : 'bg-black hover:bg-neutral-800'
+                  } ${isCartActionDisabled ? 'cursor-not-allowed opacity-60' : ''}`}
+                >
+                  {isAdding || cartLoading ? (
+                    <>
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      در حال افزودن{' '}
+                      {Math.min(
+                        addedProductIds.length + 1,
+                        bundleProducts.length,
+                      ).toLocaleString('fa-IR')}{' '}
+                      از {bundleProducts.length.toLocaleString('fa-IR')}
+                    </>
+                  ) : showCartSuccess ? (
+                    'پکیج به سبد اضافه شد'
+                  ) : addedProductIds.length > 0 ? (
+                    `افزودن ${(bundleProducts.length - addedProductIds.length).toLocaleString('fa-IR')} محصول باقی‌مانده`
+                  ) : (
+                    'افزودن پکیج به سبد خرید'
+                  )}
+                </button>
+                {cartError && (
+                  <p
+                    role="alert"
+                    className="mt-2 text-right text-xs leading-5 text-red-600"
                   >
-                    افزودن به سبد خرید
-                  </button>
-                ) : (
-                  <Link
-                    href={`/collections/${current.slug}`}
-                    aria-label={`مشاهده و خرید ${current.name}`}
-                    className="font-ray inline-flex h-[42px] w-full min-w-[149px] cursor-pointer items-center justify-center rounded-[71px] bg-black px-5 text-[14px] leading-[22px] font-bold text-white transition outline-none hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2F2F2] active:scale-[0.98] sm:h-[48px] sm:w-auto sm:text-[16px] sm:leading-[26px]"
-                  >
-                    افزودن به سبد خرید
-                  </Link>
+                    {cartError}
+                  </p>
                 )}
               </div>
             </div>
@@ -567,26 +664,42 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
       </div>
 
       {/* ناوبری پکیج‌ها */}
+
       {collections.length > 1 && (
-        <div className="flex items-center justify-center gap-3">
+        <div
+          className="flex w-full items-center justify-center gap-3 sm:gap-5"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={(event) => {
+            if (
+              !event.currentTarget.contains(event.relatedTarget as Node | null)
+            ) {
+              setIsPaused(false)
+            }
+          }}
+        >
+          {/* Previous */}
           <button
             type="button"
             aria-label="پکیج قبلی"
-            onClick={goPrev}
-            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-sm ring-1 ring-black/5 transition outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 active:scale-95 sm:flex"
+            onClick={handlePrevious}
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-sm ring-1 ring-black/5 transition hover:bg-neutral-100 active:scale-90"
           >
             <ChevronRight />
           </button>
 
+          {/* Progress Indicators */}
           <div
             role="tablist"
-            aria-orientation="horizontal"
             aria-label="انتخاب پکیج"
+            aria-orientation="horizontal"
             onKeyDown={handleTabsKeyDown}
-            className="flex items-center gap-1.5"
+            className="flex items-center justify-center gap-2.5"
           >
             {collections.map((collection, idx) => {
               const isActive = idx === activeIndex
+
               return (
                 <button
                   key={collection.id}
@@ -599,26 +712,46 @@ const ShopBundle = ({ collections, onAddToCart }: ShopBundleProps) => {
                   aria-controls={panelId}
                   tabIndex={isActive ? 0 : -1}
                   aria-label={`پکیج ${idx + 1}: ${collection.name}`}
-                  onClick={() => goTo(idx)}
-                  className="group flex h-7 w-7 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+                  onClick={() => {
+                    setIsPaused(false)
+                    goTo(idx)
+                  }}
+                  className="group flex h-7 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
                 >
                   <span
-                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                    className={`relative block h-[7px] overflow-hidden rounded-full transition-[width,background-color] duration-300 ease-out ${
                       isActive
-                        ? 'w-6 bg-black'
-                        : 'w-1.5 bg-[#C8C8C8] group-hover:bg-[#9A9A9A]'
-                    }`}
-                  />
+                        ? 'w-10 bg-black/15 sm:w-12'
+                        : 'w-[7px] bg-[#C8C8C8] group-hover:bg-[#999999]'
+                    } `}
+                  >
+                    {isActive && (
+                      <span
+                        key={`${collection.id}-${progressKey}`}
+                        onAnimationEnd={() => {
+                          if (!isPaused && !reduceMotion) {
+                            goNext()
+                          }
+                        }}
+                        style={{
+                          animationPlayState: isPaused ? 'paused' : 'running',
+                          animationDuration: '5s',
+                        }}
+                        className="absolute inset-0 origin-right rounded-full bg-black [animation-fill-mode:forwards] [animation-name:bundle-progress] [animation-timing-function:linear] motion-reduce:animate-none"
+                      />
+                    )}
+                  </span>
                 </button>
               )
             })}
           </div>
 
+          {/* Next */}
           <button
             type="button"
             aria-label="پکیج بعدی"
-            onClick={goNext}
-            className="hidden h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-sm ring-1 ring-black/5 transition outline-none hover:bg-neutral-100 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 active:scale-95 sm:flex"
+            onClick={handleNext}
+            className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-black shadow-sm ring-1 ring-black/5 transition hover:bg-neutral-100 active:scale-90"
           >
             <ChevronLeft />
           </button>
