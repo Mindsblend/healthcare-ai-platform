@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import { ProductService } from '@/features/shop/services/ProductService'
+import { ProductDetail } from '@/features/shop/shop.types'
 
 export async function GET(
   request: NextRequest,
@@ -17,7 +18,16 @@ export async function GET(
       })
     }
 
-    return new Response(JSON.stringify(product), { status: 200 })
+    const tagged = product as ProductDetail & {
+      productTags: { tagId: number }[]
+    }
+    const { productTags, ...rest } = tagged
+    const serialized = {
+      ...rest,
+      tagIds: (productTags ?? []).map((pt) => pt.tagId),
+    }
+
+    return new Response(JSON.stringify(serialized), { status: 200 })
   } catch (error) {
     return new Response(JSON.stringify({ error: 'Failed to fetch product' }), {
       status: 500,

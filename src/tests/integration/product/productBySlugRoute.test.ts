@@ -27,6 +27,7 @@ describe('GET /api/shop/products/[slug]', () => {
       title: 'Test Product',
       slug: 'test-product',
       price: 100,
+      tagIds: [],
     }
 
     fetchProductBySlugMock.mockResolvedValue(product)

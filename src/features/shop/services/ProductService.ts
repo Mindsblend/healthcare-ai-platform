@@ -78,6 +78,9 @@ export class ProductService {
         faqs: true,
         aiResponses: true,
         category: true,
+        productTags: {
+          select: { tagId: true },
+        },
       },
     })
   }
@@ -105,6 +108,7 @@ export class ProductService {
       solution,
       image,
       description,
+      tagIds,
       icons,
       gains,
       faqs,
@@ -139,6 +143,14 @@ export class ProductService {
         solution,
         image,
         description,
+
+        ...(tagIds ? {
+          productTags: {
+            create: tagIds.map((tagId) => ({
+              tag: { connect: { id: tagId } },
+            })),
+          },
+        } : {}),
 
         icons: {
           create: icons.map((i) => ({
@@ -243,6 +255,16 @@ export class ProductService {
         create: data.faqs.map((f) => ({
           question: f.question,
           answer: f.answer,
+        })),
+      }
+    }
+
+    // Sync product tags if provided (replace existing assignments).
+    if (data.tagIds !== undefined) {
+      updateData.productTags = {
+        deleteMany: {},
+        create: data.tagIds.map((tagId) => ({
+          tag: { connect: { id: tagId } },
         })),
       }
     }

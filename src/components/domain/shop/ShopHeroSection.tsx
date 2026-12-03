@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useEffect, useState, useCallback, useId } from 'react'
+import { useEffect, useState, useCallback, useMemo, useId } from 'react'
 import { useUserInfo } from '@/features/shop/hooks/profile/useUserInfo'
 import type { ReactElement, SVGProps } from 'react'
 import { Swiper, SwiperSlide } from 'swiper/react'
@@ -10,6 +10,7 @@ import { Pagination } from 'swiper/modules'
 import 'swiper/css'
 import 'swiper/css/pagination'
 import { useCart } from '@/features/shop/hooks/cart/useCart'
+import { useTags } from '@/features/shop/hooks/tags/useTags'
 
 /* =========================================================
    TYPES
@@ -57,37 +58,37 @@ const defaultCategories: HeroCategory[] = [
   {
     id: 'protein',
     label: 'پروتئین',
-    href: '/products?category=protein',
+    href: '/tags/protein',
     icon: ProteinIcon,
   },
   {
     id: 'sleep',
     label: 'خواب',
-    href: '/products?category=sleep',
+    href: '/tags/sleep',
     icon: SleepIcon,
   },
   {
     id: 'energy',
     label: 'انرژی',
-    href: '/products?category=energy',
+    href: '/tags/energy',
     icon: EnergyIcon,
   },
   {
     id: 'skin',
     label: 'پوست',
-    href: '/products?category=skin',
+    href: '/tags/skin',
     icon: SkinIcon,
   },
   {
     id: 'hair',
     label: 'سلامت مو',
-    href: '/products?category=hair',
+    href: '/tags/hair',
     icon: HairIcon,
   },
   {
     id: 'immunity',
     label: 'ایمنی بدن',
-    href: '/products?category=immunity',
+    href: '/tags/immunity',
     icon: ImmunityIcon,
   },
 ]
@@ -112,6 +113,41 @@ const DEFAULT_PEEK_PRODUCTS: PeekProduct[] = [
     href: '/products/چای-مبارک',
   },
 ]
+
+/* =========================================================
+   TAG-BACKED CATEGORY MAPPING
+========================================================= */
+
+/**
+ * Maps database tag slugs to their icon components so the existing
+ * CategoriesCard keeps its visual design while navigating to
+ * database-backed tag pages (/tags/[slug]).
+ */
+const ICONS_BY_SLUG: Record<string, IconComponent> = {
+  protein: ProteinIcon,
+  sleep: SleepIcon,
+  energy: EnergyIcon,
+  skin: SkinIcon,
+  hair: HairIcon,
+  immunity: ImmunityIcon,
+}
+
+function buildTagCategories(
+  tags: { id: number; name: string; slug: string }[],
+): HeroCategory[] {
+  return tags
+    .map((tag) => {
+      const Icon = ICONS_BY_SLUG[tag.slug]
+      if (!Icon) return null
+      return {
+        id: tag.slug,
+        label: tag.name,
+        href: `/tags/${tag.slug}`,
+        icon: Icon,
+      }
+    })
+    .filter(Boolean) as HeroCategory[]
+}
 
 /* =========================================================
    CARDS
@@ -343,11 +379,20 @@ const ShopHeroSection = ({
   freeShippingThreshold = 3_000_000,
   discountedProductsHref = '/products?filter=discounted',
   guaranteesHref = '/guarantees',
-  categories = defaultCategories,
+  categories: propCategories = [],
   savingsAmount: providedSavingsAmount,
 }: ShopHeroSectionProps = {}) => {
   const { userInfo } = useUserInfo()
   const { cartItems, isAuthenticated } = useCart()
+  const { tags, loading: tagsLoading } = useTags()
+
+  // Use database-backed tag slugs when no explicit categories are provided,
+  // falling back to the default (hardcoded) categories while tags load.
+  const categories = useMemo(() => {
+    if (propCategories.length > 0) return propCategories
+    if (tagsLoading || !tags?.length) return defaultCategories
+    return buildTagCategories(tags)
+  }, [propCategories, tags, tagsLoading])
 
   const [apiSavingsAmount, setApiSavingsAmount] = useState<number | null>(null)
   const [savingsLoading, setSavingsLoading] = useState(true)

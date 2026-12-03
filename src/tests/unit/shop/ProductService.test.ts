@@ -122,6 +122,7 @@ describe('ProductService.fetchProductBySlug', () => {
         faqs: true,
         aiResponses: true,
         category: true,
+        productTags: { select: { tagId: true } },
       },
     })
   })
@@ -146,6 +147,7 @@ describe('ProductService.fetchProductBySlug', () => {
         faqs: true,
         aiResponses: true,
         category: true,
+        productTags: { select: { tagId: true } },
       },
     })
   })

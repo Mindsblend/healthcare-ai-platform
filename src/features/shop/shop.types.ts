@@ -443,6 +443,7 @@ export interface CreateProductInput {
   description: string
   categoryId: number
   feedCategoryId?: number | null
+  tagIds?: number[]
   icons: CreateIconInput[]
   gains: CreateGainInput[]
   faqs: CreateFaqInput[]
@@ -468,6 +469,7 @@ export interface UpdateProductInput {
   categoryId?: number
   feedCategoryId?: number
   isActive?: boolean
+  tagIds?: number[]
   icons?: UpdateIconInput[]
   gains?: UpdateGainInput[]
   faqs?: UpdateFaqInput[]
@@ -533,6 +535,7 @@ export interface GetProductBySlugResponse {
   icons: IconType[]
   gains: GainType[]
   faqs: FaqType[]
+  tagIds: number[]
 }
 
 // features/shop/shop.types.ts
@@ -832,6 +835,43 @@ export type CategoryWithProducts = {
 }
 
 export type GetCategoriesResponse = CategorySummary[]
+
+// ============================================
+// TAG TYPES
+// ============================================
+
+export type TagSummary = {
+  id: number
+  name: string
+  slug: string
+  description: string
+  icon: string | null
+  isActive: boolean
+  createdAt: Date
+  updatedAt: Date
+}
+
+export type TagProductsResponse = {
+  tag: TagSummary
+  products: ProductSummary[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}
+
+export interface FetchTagBySlugInput {
+  slug: string
+  page?: number
+  limit?: number
+  sort?: 'best-selling' | 'cheapest' | 'highest-discount'
+}
+
+export type GetTagsResponse = TagSummary[]
+
+export type SortOption = 'best-selling' | 'cheapest' | 'highest-discount'
 
 export type GetFeedCategoriesResponse = FeedCategoryWithProducts[]
 

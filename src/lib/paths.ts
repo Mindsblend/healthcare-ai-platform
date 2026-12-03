@@ -7,6 +7,7 @@ export const routeConfig = {
     '/products/[slug]',
     '/blogs',
     '/blogs/[slug]',
+    '/tags/[slug]',
     '/auth',
   ],
   user: ['/order', '/profile', '/ai-test'],

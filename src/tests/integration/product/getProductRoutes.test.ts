@@ -112,7 +112,12 @@ describe('GET /api/shop/products/[slug]', () => {
   })
 
   it('returns a product when the slug exists', async () => {
-    const product = { id: 1, title: 'Persian Rug', slug: 'persian-rug' }
+    const product = {
+      id: 1,
+      title: 'Persian Rug',
+      slug: 'persian-rug',
+      tagIds: [],
+    }
     fetchBySlugMock.mockResolvedValue(product)
 
     const request = new NextRequest(
