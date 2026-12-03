@@ -151,6 +151,30 @@ describe('ProductService.fetchProductBySlug', () => {
       },
     })
   })
+
+  it('finds legacy products whose stored slug has surrounding whitespace', async () => {
+    const legacyProduct = {
+      id: 42,
+      slug: '  legacy-product  ',
+    }
+
+    vi.mocked(prisma.product.findFirst).mockResolvedValue(null)
+    vi.mocked(prisma.product.findMany).mockResolvedValue([
+      { id: 42, slug: '  legacy-product  ' },
+    ] as any)
+    vi.mocked(prisma.product.findUnique).mockResolvedValue(
+      legacyProduct as any,
+    )
+
+    const result = await ProductService.fetchProductBySlug({
+      slug: 'legacy-product',
+    })
+
+    expect(result).toEqual(legacyProduct)
+    expect(prisma.product.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 42 } }),
+    )
+  })
 })
 
 describe('ProductService.fetchProductsByCategoryId', () => {
