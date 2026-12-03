@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import type { useProductsPreview } from '@/features/shop/hooks/products/useProductsPreview'
 
@@ -18,15 +19,17 @@ type PreviewItem = ReturnType<
 
 const fmt = (n: number) => n.toLocaleString('fa-IR')
 
-// discountedPrice اولویت دارد؛ در غیر این صورت discount به‌عنوان «درصد» حساب می‌شود
+// discountedPrice اولویت دارد؛ در غیر این صورت discount به‌عنوان درصد حساب می‌شود
 function getPricing(item?: PreviewItem) {
   const price = Number(item?.price)
+
   if (!item || !Number.isFinite(price) || price <= 0) return null
 
   const discounted = Number(item.discountedPrice)
   const discount = Number(item.discount)
 
   let final = price
+
   if (discounted > 0 && discounted < price) {
     final = discounted
   } else if (discount > 0 && discount < 100) {
@@ -41,7 +44,7 @@ function getPricing(item?: PreviewItem) {
 }
 
 const GRID =
-  'grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-[38px]'
+  'grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3 xl:gap-[38px]'
 
 export default function QuickPicks({
   tagName,
@@ -49,15 +52,16 @@ export default function QuickPicks({
   preview: { productsPreview, loading },
 }: {
   tagName: string
-  /** محصولات تگ به ترتیب پرفروش‌ترین */
   products: QuickPickSource[]
   preview: ReturnType<typeof useProductsPreview>
 }) {
   if (products.length === 0) return null
 
   const preview = new Map(productsPreview.map((p) => [String(p.id), p]))
+
   const items = products.map((source) => {
     const item = preview.get(source.id)
+
     return {
       source,
       pricing: getPricing(item),
@@ -68,15 +72,16 @@ export default function QuickPicks({
   })
 
   const topSeller = items[0]
-  // ارزان‌ترین بر اساس قیمت نهایی (بعد از تخفیف)
+
+  // ارزان‌ترین بر اساس قیمت نهایی
   const cheapest = items
     .slice(1)
     .sort(
       (a, b) => (a.pricing?.final ?? Infinity) - (b.pricing?.final ?? Infinity),
     )[0]
+
   const third = items.slice(1).find((i) => i !== cheapest)
 
-  // ترتیب از راست به چپ، مطابق دیزاین
   const picks = [
     {
       data: topSeller,
@@ -99,28 +104,34 @@ export default function QuickPicks({
   ]
 
   return (
-    <section className="container-wide flex flex-col gap-6 pt-6 pb-4 lg:pt-8">
+    <section className="container-wide flex flex-col gap-4 pt-5 pb-4 sm:gap-6 sm:pt-6 lg:pt-8">
+      {/* Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <h2 className="font-aria text-xl leading-[31px] font-extrabold text-black sm:text-2xl">
+        <h2 className="font-aria text-lg leading-7 font-extrabold text-black sm:text-2xl sm:leading-[31px]">
           پیشنهاد های سریع برای «{tagName}»
         </h2>
 
-        <div className="flex items-center gap-[10px] self-end sm:self-auto">
-          <span aria-hidden="true" className="text-lg leading-none">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <span
+            aria-hidden="true"
+            className="text-base leading-none sm:text-lg"
+          >
             🏆
           </span>
-          <span className="font-ray text-sm leading-[29px] font-medium text-black sm:text-lg">
+
+          <span className="font-ray text-xs leading-6 font-medium text-black sm:text-lg sm:leading-[29px]">
             ۳ انتخاب برتر بر اساس رضایت خریداران
           </span>
         </div>
       </div>
 
+      {/* Loading */}
       {loading ? (
         <div className={GRID} aria-hidden="true">
           {products.slice(0, 3).map((p) => (
             <div
               key={p.id}
-              className="h-[148px] animate-pulse rounded-[23px] bg-gray-100"
+              className="h-[116px] animate-pulse rounded-2xl bg-gray-100 sm:h-[148px] sm:rounded-[23px]"
             />
           ))}
         </div>
@@ -135,66 +146,82 @@ export default function QuickPicks({
             return (
               <article
                 key={source.id}
-                className="relative flex h-[148px] min-w-0 items-center gap-3 rounded-[23px] border border-[#ECEDEF] bg-white px-3 py-[13px] transition-shadow hover:shadow-[0_5px_20px_rgba(0,0,0,0.05)] sm:gap-[18px] sm:px-4"
+                className="relative flex min-h-[116px] min-w-0 items-center gap-2.5 rounded-2xl border border-[#ECEDEF] bg-white px-2.5 py-3 transition-shadow hover:shadow-[0_5px_20px_rgba(0,0,0,0.05)] sm:min-h-[148px] sm:gap-[18px] sm:rounded-[23px] sm:px-4 sm:py-[13px]"
               >
-                {/* در RTL اولین فرزند سمت راست است */}
-                <div className="h-[96px] w-[96px] shrink-0 overflow-hidden rounded-[18px] bg-[#F2F2F2] sm:h-[120px] sm:w-[120px]">
-                  <img
+                {/* Product Image */}
+                <div className="relative h-[84px] w-[84px] shrink-0 overflow-hidden rounded-xl bg-[#F2F2F2] sm:h-[120px] sm:w-[120px] sm:rounded-[18px]">
+                  <Image
                     src={source.image}
                     alt={source.title}
-                    className="h-full w-full object-cover"
+                    fill
+                    sizes="(max-width: 639px) 84px, 120px"
+                    className="object-cover"
                   />
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col items-start gap-[10px] text-right">
+                {/* Content */}
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-2 text-right sm:gap-[10px]">
+                  {/* Badge */}
                   <span
-                    className={`font-ray block h-6 max-w-full truncate rounded-[43px] px-4 text-xs leading-6 font-medium ${badgeClass}`}
+                    className={`font-ray block max-w-full truncate rounded-full px-2.5 text-[10px] leading-[22px] font-medium sm:px-4 sm:text-xs sm:leading-6 ${badgeClass} `}
                   >
                     {badge}
                   </span>
 
-                  <div className="flex w-full min-w-0 flex-col gap-[2px]">
-                    {/* after:inset-0 کل کارت را کلیک‌پذیر می‌کند */}
+                  {/* Title & Description */}
+                  <div className="flex w-full min-w-0 flex-col gap-0.5">
                     <Link
                       href={href}
                       title={source.title}
-                      className={`font-aria truncate font-bold text-black after:absolute after:inset-0 ${
+                      className={`font-aria relative z-[1] line-clamp-2 font-bold text-black ${
                         featured
-                          ? 'text-base leading-[23px] sm:text-lg'
-                          : 'text-sm leading-[21px] sm:text-base'
-                      }`}
+                          ? 'text-sm leading-5 sm:text-lg sm:leading-[23px]'
+                          : 'text-xs leading-[19px] sm:text-base sm:leading-[21px]'
+                      } `}
                     >
                       {source.title}
                     </Link>
-                    <p className="font-ray h-[19px] truncate text-xs leading-[19px] font-medium text-[#555555]">
-                      {description}
-                    </p>
+
+                    {description && (
+                      <p className="font-ray line-clamp-1 text-[10px] leading-[17px] font-medium text-[#555555] sm:text-xs sm:leading-[19px]">
+                        {description}
+                      </p>
+                    )}
                   </div>
 
+                  {/* Pricing */}
                   {pricing ? (
-                    <div className="flex w-full min-w-0 flex-wrap items-center gap-x-2">
-                      <span className="font-aria text-sm leading-[21px] font-bold whitespace-nowrap text-black sm:text-base">
+                    <div className="flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
+                      <span className="font-aria text-xs leading-5 font-bold whitespace-nowrap text-black sm:text-base sm:leading-[21px]">
                         {fmt(pricing.final)} تومان
                       </span>
 
                       {pricing.percent > 0 && (
                         <>
-                          <del className="font-ray text-xs whitespace-nowrap text-[#999999]">
+                          <del className="font-ray text-[10px] whitespace-nowrap text-[#999999] sm:text-xs">
                             <span className="sr-only">قیمت قبل: </span>
                             {fmt(pricing.price)}
                           </del>
-                          <span className="font-ray rounded-full bg-[#E5484D] px-2 text-[11px] leading-[18px] font-bold text-white">
+
+                          <span className="font-ray rounded-full bg-[#E5484D] px-1.5 text-[10px] leading-[17px] font-bold text-white sm:px-2 sm:text-[11px] sm:leading-[18px]">
                             ٪{fmt(pricing.percent)}
                           </span>
                         </>
                       )}
                     </div>
                   ) : (
-                    <span className="font-ray text-xs leading-[21px] font-medium text-[#555555]">
+                    <span className="font-ray text-[10px] leading-5 font-medium text-[#555555] sm:text-xs">
                       مشاهده قیمت
                     </span>
                   )}
                 </div>
+
+                {/* Clickable card background */}
+                <Link
+                  href={href}
+                  aria-label={`مشاهده محصول ${source.title}`}
+                  className="absolute inset-0 z-0 rounded-2xl sm:rounded-[23px]"
+                />
               </article>
             )
           })}
