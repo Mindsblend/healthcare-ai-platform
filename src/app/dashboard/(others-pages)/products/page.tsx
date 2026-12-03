@@ -7,6 +7,7 @@ import { useProductsPreview } from '@/features/shop/hooks/products/useProductsPr
 import { getProductBySlug } from '@/features/shop/actions/products/getProductBySlugAction'
 import { useCategories } from '@/features/shop/hooks/categories/useCategories'
 import { useFeedCategories } from '@/features/shop/hooks/feed/useFeedCategories'
+import { useTags } from '@/features/shop/hooks/tags/useTags'
 import PageBreadcrumb from '@/components/domain/dashboard/common/PageBreadCrumb'
 import Image from 'next/image'
 import {
@@ -23,6 +24,7 @@ import {
   GetProductBySlugResponse,
   GetProductsByCategoryResponse,
   ProductSummary,
+  TagSummary,
 } from '@/features/shop/shop.types'
 import LoadingBar from '@/components/layout/LoadingBar'
 import ConfirmPopup from '@/components/layout/ConfirmPopup'
@@ -32,6 +34,7 @@ const Products = () => {
   const { productsPreview, loading, error } = useProductsPreview()
   const { categories } = useCategories()
   const { feedCategories } = useFeedCategories()
+  const { tags } = useTags()
   const { deleteProduct } = useDeleteProduct()
   const { updateProduct, loading: updating } = useUpdateProduct()
 
@@ -55,6 +58,7 @@ const Products = () => {
   const [feedCategoryId, setFeedCategoryId] = useState<number | undefined>(
     undefined,
   )
+  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([])
 
   const [openIndex, setOpenIndex] = useState(false)
 
@@ -183,6 +187,7 @@ const Products = () => {
       setDescription(fullProduct.description || '')
       setCategoryId(fullProduct.categoryId)
       setFeedCategoryId(fullProduct.feedCategoryId || undefined)
+      setSelectedTagIds(fullProduct.tagIds ?? [])
     } catch (error) {
       console.error('Failed to fetch product details:', error)
     } finally {
@@ -220,6 +225,7 @@ const Products = () => {
       description,
       categoryId: categoryId!,
       feedCategoryId: feedCategoryId,
+      tagIds: selectedTagIds,
     }
 
     try {
@@ -229,6 +235,12 @@ const Products = () => {
     } catch (error) {
       console.error('Failed to update product:', error)
     }
+  }
+
+  const toggleSelectedTag = (tagId: number) => {
+    setSelectedTagIds((prev) =>
+      prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId],
+    )
   }
 
   const handlePageChange = (newPage: number) => {
@@ -552,7 +564,10 @@ const Products = () => {
                   : `ویرایش محصول - ${selectedProduct?.title}`}
               </h2>
               <button
-                onClick={() => setIsModalOpen(false)}
+                onClick={() => {
+                  setIsModalOpen(false)
+                  setSelectedTagIds([])
+                }}
                 className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200"
               >
                 ✕
@@ -690,6 +705,31 @@ const Products = () => {
                     </select>
                   </div>
 
+                  {/* Tags */}
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
+                      تگ‌ها
+                    </label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                      {tags.map((tag) => (
+                        <label
+                          key={tag.id}
+                          className="flex items-center gap-2 cursor-pointer rounded-lg border px-3 py-2 text-sm transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-900/50"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedTagIds.includes(tag.id)}
+                            onChange={() => toggleSelectedTag(tag.id)}
+                            className="rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:text-gray-300"
+                          />
+                          <span className="text-gray-800 dark:text-gray-200">
+                            {tag.name}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Slug */}
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -790,7 +830,10 @@ const Products = () => {
                 {/* Footer */}
                 <div className="sticky bottom-0 flex justify-end gap-3 border-t bg-white p-4 dark:bg-gray-900">
                   <button
-                    onClick={() => setIsModalOpen(false)}
+                    onClick={() => {
+                      setIsModalOpen(false)
+                      setSelectedTagIds([])
+                    }}
                     className="rounded-lg border border-gray-300 px-4 py-2 text-gray-800 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:text-white/90 dark:hover:bg-gray-800"
                   >
                     انصراف

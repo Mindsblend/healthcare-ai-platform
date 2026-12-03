@@ -29,6 +29,76 @@ async function seedCategories() {
 }
 
 /* =======================
+   TAGS
+======================= */
+
+const tags = [
+  {
+    name: 'پروتئین',
+    slug: 'protein',
+    description:
+      'محصولات غنی از پروتئین برای بازسازی بافت‌ها، تقویت عضله‌ها و بازیابی بدن پس از فعالیت فیزیکی.',
+    icon: 'protein',
+  },
+  {
+    name: 'خواب',
+    slug: 'sleep',
+    description:
+      'محصولات و مکمل‌هایحمایت‌کننده از خواب با کیفیت و راحت برای کاهش استرس و استراحت بهتر.',
+    icon: 'sleep',
+  },
+  {
+    name: 'انرژی',
+    slug: 'energy',
+    description:
+      'محصولات طبیعی برای افزایش انرژی، کاهش خستگی و حفظ نشاط و سرشاط در طول روز.',
+    icon: 'energy',
+  },
+  {
+    name: 'پوست',
+    slug: 'skin',
+    description:
+      'محصولات مراقبت از پوست برای آبرسانی، نرمی و حفظ جوانی و شادابی پوست.',
+    icon: 'skin',
+  },
+  {
+    name: 'سلامت مو',
+    slug: 'hair',
+    description:
+      'محصولات تقویت‌کننده و بازسازی‌کننده برای موهای سالم، درخشان و ضد پاشش.',
+    icon: 'hair',
+  },
+  {
+    name: 'ایمنی بدن',
+    slug: 'immunity',
+    description:
+      'مکمل‌ها و محصولات طبیعی برای تقویت سیستم ایمنی و افزایش مقاومت بدن در برابر بیماری‌ها.',
+    icon: 'immunity',
+  },
+]
+
+async function seedTags() {
+  for (const tag of tags) {
+    await prisma.tag.upsert({
+      where: { slug: tag.slug },
+      update: {
+        name: tag.name,
+        description: tag.description,
+        icon: tag.icon,
+        isActive: true,
+      },
+      create: {
+        name: tag.name,
+        slug: tag.slug,
+        description: tag.description,
+        icon: tag.icon,
+        isActive: true,
+      },
+    })
+  }
+}
+
+/* =======================
    PRODUCTS
 ======================= */
 
@@ -726,6 +796,7 @@ async function seedBlogs() {
 
 async function main() {
   await seedCategories()
+  await seedTags()
   await seedProducts()
   await seedBlogs()
 }

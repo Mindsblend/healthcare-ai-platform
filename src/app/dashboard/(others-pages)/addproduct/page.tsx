@@ -3,11 +3,13 @@
 import { useState, useEffect } from 'react'
 import { useCreateProduct } from '@/features/shop/hooks/products/createProduct'
 import { useCategories } from '@/features/shop/hooks/categories/useCategories'
+import { useTags } from '@/features/shop/hooks/tags/useTags'
 import {
   CreateProductInput,
   IconType,
   GainType,
   FaqType,
+  TagSummary,
 } from '@/features/shop/shop.types'
 import PageBreadcrumb from '@/components/domain/dashboard/common/PageBreadCrumb'
 import LoadingBar from '@/components/layout/LoadingBar'
@@ -26,6 +28,7 @@ const AddProduct = () => {
     image: '',
     categoryId: 0,
     feedCategoryId: 0,
+    tagIds: [],
     icons: [
       { title: '', description: '', iconPath: '' },
       { title: '', description: '', iconPath: '' },
@@ -49,6 +52,7 @@ const AddProduct = () => {
   const { create, loading, error } = useCreateProduct()
   const { categories } = useCategories()
   const { feedCategories } = useFeedCategories()
+  const { tags } = useTags()
 
   const [errorMessage, setErrorMessage] = useState<string | null>()
   const [discountedPrice, setDiscountedPrice] = useState<number | null>(null)
@@ -95,6 +99,15 @@ const AddProduct = () => {
     setForm((prev) => ({ ...prev, icons: updatedIcons }))
   }
 
+  const toggleTag = (tagId: number) => {
+    setForm((prev) => {
+      const next = prev.tagIds?.includes(tagId)
+        ? prev.tagIds.filter((id) => id !== tagId)
+        : [...(prev.tagIds ?? []), tagId]
+      return { ...prev, tagIds: next }
+    })
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!form.title || !form.price || !form.categoryId) {
@@ -128,6 +141,7 @@ const AddProduct = () => {
         image: '',
         categoryId: 0,
         feedCategoryId: 0,
+        tagIds: [],
         icons: [],
         gains: [],
         faqs: [],
@@ -252,6 +266,34 @@ const AddProduct = () => {
                       </option>
                     ))}
                   </select>
+                </div>
+
+                {/* Tags */}
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                    تگ‌ها
+                  </label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                    {tags.map((tag) => (
+                      <label
+                        key={tag.id}
+                        className="flex items-center gap-2 cursor-pointer rounded-lg border px-3 py-2 text-sm transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-900/50"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={form.tagIds?.includes(tag.id)}
+                          onChange={() => toggleTag(tag.id)}
+                          className="rounded border-gray-300 text-brand-500 focus:ring-brand-500 dark:border-gray-600 dark:text-gray-300"
+                        />
+                        <span className="text-gray-800 dark:text-gray-200">
+                          {tag.name}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <p className="mt-1 text-xs text-gray-500">
+                    تگ‌های مربوط به محصول را انتخاب کنید (اختیاری)
+                  </p>
                 </div>
 
                 {/* Price and Discount Row */}

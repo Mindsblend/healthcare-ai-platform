@@ -139,6 +139,34 @@ model Product {
   orderItems            OrderItem[]
   category              Category               @relation(fields: [categoryId], references: [id])
   feedCategory          FeedCategory?          @relation(fields: [feedCategoryId], references: [id])
+  productTags           ProductTag[]
+}
+
+model Tag {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  slug        String   @unique
+  description String
+  icon        String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  products    ProductTag[]
+
+  @@index([slug])
+  @@index([isActive])
+}
+
+model ProductTag {
+  id        Int   @id @default(autoincrement())
+  productId Int
+  tagId     Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, tagId])
+  @@index([productId])
+  @@index([tagId])
 }
 
 model Collection {

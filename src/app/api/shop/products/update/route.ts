@@ -18,6 +18,7 @@ export async function POST(req: NextRequest) {
       categoryId,
       feedCategoryId,
       isActive,
+      tagIds,
       icons,
       gains,
       faqs,
@@ -41,6 +42,7 @@ export async function POST(req: NextRequest) {
     if (categoryId !== undefined) allowedUpdates.categoryId = categoryId
     if (feedCategoryId !== undefined)
       allowedUpdates.feedCategoryId = feedCategoryId
+    if (tagIds !== undefined) allowedUpdates.tagIds = tagIds
     if (icons !== undefined) allowedUpdates.icons = icons
     if (gains !== undefined) allowedUpdates.gains = gains
     if (faqs !== undefined) allowedUpdates.faqs = faqs
