@@ -67,11 +67,49 @@ export class ProductService {
   ): Promise<ProductDetail | null> {
     const slug = decodeURIComponent(input.slug).trim()
 
-    return prisma.product.findFirst({
+    if (!slug) return null
+
+    const product = await prisma.product.findFirst({
       where: {
         slug,
         isActive: true,
       },
+      include: {
+        icons: true,
+        gains: true,
+        faqs: true,
+        aiResponses: true,
+        category: true,
+        productTags: {
+          select: { tagId: true },
+        },
+      },
+    })
+
+    if (product) return product
+
+    // Some legacy rows were saved with leading/trailing whitespace in their
+    // slug. Since the lookup slug is trimmed above, fall back to a trimmed
+    // comparison so those products remain reachable.
+    const candidates = await prisma.product.findMany({
+      where: {
+        isActive: true,
+        slug: { contains: slug },
+      },
+      select: {
+        id: true,
+        slug: true,
+      },
+    })
+
+    const legacyMatch = (candidates ?? []).find(
+      (item) => item.slug.trim() === slug,
+    )
+
+    if (!legacyMatch) return null
+
+    return prisma.product.findUnique({
+      where: { id: legacyMatch.id },
       include: {
         icons: true,
         gains: true,
