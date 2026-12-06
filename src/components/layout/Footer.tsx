@@ -123,28 +123,16 @@ const Footer = () => {
         </a>
         <div className="flex flex-wrap justify-center gap-2 text-sm sm:gap-5 xl:gap-8">
           <a
-            href="/legal/privacy-policy"
+            href="/legal/shipping-purchase-rules"
             className="transition hover:text-gray-500"
           >
-            سیاست حریم خصوصی
+            قوانین خرید و ارسال
           </a>
           <a
             href="/legal/platform-rules"
             className="transition hover:text-gray-500"
           >
             قوانین خدمات
-          </a>
-          <a
-            href="/legal/return-policy"
-            className="transition hover:text-gray-500"
-          >
-            سیاست بازگشت کالا
-          </a>
-          <a
-            href="/legal/ai-transparency"
-            className="transition hover:text-gray-500"
-          >
-            شفافیت هوش مصنوعی
           </a>
           <a
             href="/legal/medical-disclaimer"

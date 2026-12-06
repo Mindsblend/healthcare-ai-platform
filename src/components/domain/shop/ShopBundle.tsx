@@ -411,7 +411,7 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
       role="region"
       aria-roledescription="carousel"
       aria-label="پکیج‌های پیشنهادی"
-      className="container mt-12.5 flex w-full flex-col items-center justify-center gap-3 sm:mt-20 sm:gap-6"
+      className="container mt-8 flex w-full flex-col items-center justify-center gap-3 sm:mt-20 sm:gap-6"
     >
       {/* Frame 231 / Frame 108 - باکس اصلی پکیج */}
       <div
@@ -441,12 +441,12 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                 ? { duration: 0 }
                 : { duration: 0.28, ease: 'easeOut' }
             }
-            className="flex w-full flex-col gap-[28px] xl:grid xl:grid-cols-[442px_minmax(0,1fr)] xl:grid-rows-[auto_auto] xl:items-center xl:gap-x-6 xl:gap-y-[10px]"
+            className="flex w-full flex-col gap-4 sm:gap-[28px] xl:grid xl:grid-cols-[442px_minmax(0,1fr)] xl:grid-rows-[auto_auto] xl:items-center xl:gap-x-6 xl:gap-y-[10px]"
           >
             {/* mobile-header: بج تخفیف + عنوان + توضیحات */}
-            <div className="flex min-w-0 flex-col items-start gap-3 text-right sm:gap-[14px] xl:col-start-1 xl:row-start-1">
+            <div className="flex min-w-0 flex-col items-start gap-2 text-right sm:gap-[14px] xl:col-start-1 xl:row-start-1">
               {hasBundleDiscount && (
-                <span className="font-ray inline-flex h-[30px] items-center rounded-full bg-[#E11D48] px-[14px] text-[12px] leading-[19px] font-bold text-white shadow-sm sm:h-[31px]">
+                <span className="font-ray inline-flex h-[24px] items-center rounded-full bg-[#E11D48] px-2.5 text-[10px] leading-[15px] font-bold text-white shadow-sm sm:h-[31px] sm:px-[14px] sm:text-[12px] sm:leading-[19px]">
                   {discountPercent.toLocaleString('fa-IR')}٪ تخفیف پکیج
                 </span>
               )}
@@ -456,7 +456,7 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
               </h2>
 
               {(current.description || current.subtitle) && (
-                <p className="font-ray line-clamp-2 max-w-[448px] text-[12px] leading-[19px] font-medium text-[#555555] sm:text-[18px] sm:leading-[29px]">
+                <p className="font-ray line-clamp-2 max-w-[448px] text-[12px] leading-[17px] font-medium text-[#555555] sm:text-[18px] sm:leading-[29px]">
                   {current.description || current.subtitle}
                 </p>
               )}
@@ -464,7 +464,9 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
 
             {/* محصولات پکیج */}
             {bundleProducts.length > 0 && (
-              <div dir="rtl" className="flex flex-col gap-[14px] xl:contents">
+              <div
+                className="flex flex-col gap-2 sm:gap-[14px] xl:contents"
+              >
                 {/* راهنمای سوایپ - فقط موبایل/تبلت */}
                 {bundleProducts.length > 1 && (
                   <div
@@ -478,7 +480,7 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                         width={11}
                         height={15}
                       />
-                      <p className="font-ray text-[13px] leading-[21px] font-bold text-black">
+                      <p className="font-ray text-[12px] leading-[16px] font-bold text-black sm:text-[13px] sm:leading-[21px]">
                         برای دیدن هر{' '}
                         {bundleProducts.length.toLocaleString('fa-IR')} محصول به
                         چپ بکشید
@@ -508,7 +510,7 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                   }}
                   onClickCapture={handleRailClickCapture}
                   onDragStart={(event) => event.preventDefault()}
-                  className={`bundle-product-rail -mx-1 flex w-[calc(100%+0.5rem)] snap-proximity [scrollbar-width:none] items-stretch gap-[24px] overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 select-none sm:gap-[28px] xl:col-start-2 xl:row-span-2 xl:mx-0 xl:w-full xl:max-w-[775px] xl:shrink-0 xl:gap-[12px] xl:self-center xl:justify-self-end xl:px-0 xl:pt-0 xl:pb-2 [&::-webkit-scrollbar]:hidden ${
+                  className={`bundle-product-rail -mx-1 flex w-[calc(100%+0.5rem)] snap-proximity [scrollbar-width:none] items-stretch gap-[18px] overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2 select-none sm:gap-[28px] xl:col-start-2 xl:row-span-2 xl:mx-0 xl:w-full xl:max-w-[775px] xl:shrink-0 xl:gap-[12px] xl:self-center xl:justify-self-end xl:px-0 xl:pt-0 xl:pb-2 [&::-webkit-scrollbar]:hidden ${
                     isDragging
                       ? 'cursor-grabbing'
                       : 'cursor-grab xl:[&_a]:cursor-grab'
@@ -529,45 +531,45 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                           href={`/products/${product.slug}`}
                           draggable={false}
                           aria-label={`مشاهده ${product.title}`}
-                          className="group flex h-[298px] w-[221px] flex-col rounded-[18px] bg-white p-[8px] transition-all duration-300 outline-none hover:-translate-y-0.5 hover:shadow-lg focus-visible:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2F2F2]"
+                          className="group flex h-[236px] w-[174px] flex-col rounded-[16px] bg-white p-[7px] transition-all duration-300 outline-none hover:-translate-y-0.5 hover:shadow-lg focus-visible:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2F2F2] sm:h-[298px] sm:w-[221px] sm:rounded-[18px] sm:p-[8px]"
                         >
                           {/* تصویر محصول */}
-                          <div className="relative h-[178px] w-full overflow-hidden rounded-[12px] bg-[#F2F2F2]">
+                          <div className="relative h-[134px] w-full overflow-hidden rounded-[10px] bg-[#F2F2F2] sm:h-[178px] sm:rounded-[12px]">
                             {imageSrc ? (
                               <Image
                                 src={imageSrc}
                                 alt={product.title}
                                 fill
-                                sizes="205px"
+                                sizes="(max-width: 640px) 160px, 205px"
                                 className="object-cover transition-transform duration-500 group-hover:scale-105"
                               />
                             ) : (
-                              <span className="flex h-full w-full items-center justify-center text-[11px] text-[#999999]">
+                              <span className="flex h-full w-full items-center justify-center text-[9px] text-[#999999] sm:text-[11px]">
                                 بدون تصویر
                               </span>
                             )}
 
                             {oldPrice && (
-                              <span className="font-ray absolute top-2 left-2 rounded-full bg-[#E11D48] px-2 py-0.5 text-[10px] leading-[16px] font-bold text-white">
+                              <span className="font-ray absolute top-1.5 left-1.5 rounded-full bg-[#E11D48] px-1.5 py-0.5 text-[9px] leading-[14px] font-bold text-white sm:top-2 sm:left-2 sm:px-2 sm:text-[10px] sm:leading-[16px]">
                                 تخفیف
                               </span>
                             )}
                           </div>
 
                           {/* باکس عنوان، توضیح کوتاه و قیمت */}
-                          <div className="mt-[8px] flex h-[96px] w-full flex-col justify-between rounded-[12px] bg-[#F2F2F2] p-[14px]">
-                            <div className="flex flex-col gap-[3px] text-right">
-                              <h3 className="font-aria truncate text-[14px] leading-[18px] font-extrabold text-black">
+                          <div className="mt-[6px] flex h-[82px] w-full flex-col justify-between rounded-[10px] bg-[#F2F2F2] p-[9px] sm:mt-[8px] sm:h-[96px] sm:rounded-[12px] sm:p-[14px]">
+                            <div className="flex flex-col gap-[2px] text-right sm:gap-[3px]">
+                              <h3 className="font-aria truncate text-[12px] leading-[16px] font-extrabold text-black sm:text-[14px] sm:leading-[18px]">
                                 {product.title}
                               </h3>
-                              <p className="font-ray truncate text-[11px] leading-[18px] font-medium text-[#555555]">
+                              <p className="font-ray truncate text-[10px] leading-[14px] font-medium text-[#555555] sm:text-[11px] sm:leading-[18px]">
                                 {product.solution || product.description || ''}
                               </p>
                             </div>
 
                             <div className="flex items-end justify-between gap-2">
                               {oldPrice ? (
-                                <span className="font-aria text-[14px] leading-[16px] font-medium text-[#555555] line-through">
+                                <span className="font-aria text-[11px] leading-[13px] font-medium text-[#555555] line-through sm:text-[14px] sm:leading-[16px]">
                                   {oldPrice.toLocaleString('fa-IR')}
                                 </span>
                               ) : (
@@ -575,10 +577,10 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                               )}
 
                               <div className="flex items-end gap-1">
-                                <span className="font-aria text-[18px] leading-[20px] font-bold text-black">
+                                <span className="font-aria text-[15px] leading-[18px] font-bold text-black sm:text-[18px] sm:leading-[20px]">
                                   {finalPrice.toLocaleString('fa-IR')}
                                 </span>
-                                <span className="font-ray text-[10px] leading-[15px] font-normal text-[#555555]">
+                                <span className="font-ray text-[10px] leading-[13px] font-normal text-[#555555] sm:text-[10px] sm:leading-[15px]">
                                   تومان
                                 </span>
                               </div>
@@ -590,7 +592,7 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                         {idx < bundleProducts.length - 1 && (
                           <div
                             aria-hidden="true"
-                            className="absolute top-[132px] left-[-28px] z-10 flex h-[32px] w-[32px] items-center justify-center rounded-full border border-[#EBEBEB] bg-white text-black shadow-sm sm:left-[-30px] xl:left-[-22px]"
+                            className="absolute top-[104px] left-[-23px] z-10 flex h-[28px] w-[28px] items-center justify-center rounded-full border border-[#EBEBEB] bg-white text-black shadow-sm sm:top-[132px] sm:left-[-30px] sm:h-[32px] sm:w-[32px] xl:left-[-22px]"
                           >
                             <svg
                               width="16"
@@ -598,6 +600,7 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                               viewBox="0 0 16 16"
                               fill="none"
                               xmlns="http://www.w3.org/2000/svg"
+                              className="h-3.5 w-3.5 sm:h-4 sm:w-4"
                             >
                               <path
                                 d="M8 3.33334V12.6667M3.33334 8H12.6667"
@@ -617,11 +620,11 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
             )}
 
             {/* mobile-footer: قیمت + دکمه خرید */}
-            <div className="flex flex-col gap-[11px] xl:col-start-1 xl:row-start-2 xl:mt-2 xl:flex-row xl:items-end xl:justify-between xl:gap-5 xl:border-t xl:border-black/[0.08] xl:pt-5">
-              <div className="flex w-full items-end justify-between gap-3 xl:w-auto xl:flex-col xl:items-start xl:justify-start xl:gap-[10px]">
+            <div className="flex gap-1.5 max-sm:h-[42px] sm:gap-[11px] xl:col-start-1 xl:row-start-2 xl:mt-2 xl:items-end xl:justify-between xl:gap-5 xl:border-t xl:border-black/[0.08] xl:pt-5">
+              <div className="flex w-full flex-col justify-center xl:w-auto xl:flex-col xl:items-start xl:justify-start xl:gap-[10px]">
                 {hasBundleDiscount && (
                   <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-                    <span className="font-aria text-[16px] leading-[20px] font-medium text-[#555555] line-through sm:text-[24px] sm:leading-[30px] xl:text-[#7A7A7A]">
+                    <span className="font-aria text-[13px] leading-[18px] font-medium text-[#555555] line-through sm:text-[24px] sm:leading-[30px] xl:text-[#7A7A7A]">
                       {productsTotalPrice.toLocaleString('fa-IR')}
                     </span>
 
@@ -632,10 +635,10 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                 )}
 
                 <div className="flex shrink-0 items-center gap-1 sm:gap-[10px]">
-                  <span className="font-aria text-[24px] leading-[31px] font-bold text-black sm:text-[36px] sm:leading-[47px] sm:font-extrabold">
+                  <span className="font-aria text-[18px] leading-[24px] font-bold text-black sm:text-[36px] sm:leading-[47px] sm:font-extrabold">
                     {current.price.toLocaleString('fa-IR')}
                   </span>
-                  <span className="font-ray text-[15px] leading-[26px] font-medium text-[#555555] sm:text-[18px] sm:leading-[29px]">
+                  <span className="font-ray text-[11px] leading-[17px] font-medium text-[#555555] sm:text-[18px] sm:leading-[29px]">
                     تومان
                   </span>
                 </div>
@@ -648,7 +651,7 @@ const ShopBundle = ({ collections }: ShopBundleProps) => {
                   disabled={isCartActionDisabled}
                   aria-label={`افزودن پکیج ${current.name} به سبد خرید`}
                   aria-live="polite"
-                  className={`font-ray inline-flex h-[42px] w-full min-w-[149px] cursor-pointer items-center justify-center gap-2 rounded-[71px] px-5 text-[14px] leading-[22px] font-bold text-white transition outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2F2F2] active:scale-[0.98] sm:h-[48px] sm:w-auto sm:text-[16px] sm:leading-[26px] ${
+                  className={`font-ray inline-flex h-full w-full min-w-[130px] cursor-pointer items-center justify-center gap-2 rounded-[71px] px-4 text-[12px] leading-[18px] font-bold text-white transition outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#F2F2F2] active:scale-[0.98] sm:h-[48px] sm:w-auto sm:px-5 sm:text-[16px] sm:leading-[26px] ${
                     showCartSuccess
                       ? 'bg-[#007926]'
                       : 'bg-black hover:bg-neutral-800'
