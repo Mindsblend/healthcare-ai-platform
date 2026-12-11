@@ -1,70 +1,86 @@
 'use client'
 
-import Image from 'next/image'
+import type { RefObject } from 'react'
+import type { Swiper as SwiperType } from 'swiper'
+import { Swiper, SwiperSlide } from 'swiper/react'
+import { Autoplay } from 'swiper/modules'
+
+import 'swiper/css'
 
 import { useBlogsPreview } from '@/features/shop/hooks/blogs/useBlogsPreview'
 import Blog from './Blog'
 
-import { Swiper, SwiperSlide } from 'swiper/react'
-import { Autoplay, Navigation } from 'swiper/modules'
+interface Props {
+  swiperRef?: RefObject<SwiperType | null>
+}
 
-import 'swiper/css'
-import 'swiper/css/navigation'
-import { useRef } from 'react'
-
-export default function BlogSwiper() {
-  const nextRef = useRef<HTMLDivElement>(null)
-  const prevRef = useRef<HTMLDivElement>(null)
-
+export default function BlogSwiper({ swiperRef }: Props) {
   const { blogs, loading, error } = useBlogsPreview()
 
-  if (loading) return <div>در حال بارگذاری محصولات...</div>
-  if (error) return <div>خطا در بارگذاری محصولات: {error}</div>
+  if (loading) {
+    return (
+      <div className="h-[330px] w-full animate-pulse rounded-lg bg-gray-200 sm:h-80" />
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="font-ray flex h-[330px] w-full items-center justify-center text-sm text-red-600">
+        خطا در بارگذاری مقالات: {error}
+      </div>
+    )
+  }
+
+  if (!blogs.length) {
+    return (
+      <div className="font-ray flex h-[330px] w-full items-center justify-center text-sm text-[#555555]">
+        مقاله‌ای یافت نشد
+      </div>
+    )
+  }
 
   return (
-    <div className="mt-6 flex w-full flex-col">
+    <div className="w-full">
       <Swiper
-        modules={[Navigation, Autoplay]}
-        navigation={{
-          prevEl: prevRef.current,
-          nextEl: nextRef.current,
+        onSwiper={(swiper) => {
+          if (swiperRef) swiperRef.current = swiper
         }}
-        onBeforeInit={(swiper) => {
-          if (
-            typeof swiper.params.navigation !== 'boolean' &&
-            swiper.params.navigation
-          ) {
-            swiper.params.navigation.prevEl = prevRef.current
-            swiper.params.navigation.nextEl = nextRef.current
-          }
-        }}
-        autoplay={{
-          delay: 3000,
-          disableOnInteraction: false,
-        }}
-        spaceBetween={20}
-        slidesPerView={1}
+        modules={[Autoplay]}
+        spaceBetween={15}
+        autoplay={
+          blogs.length > 1
+            ? {
+                delay: 5000,
+                disableOnInteraction: false,
+              }
+            : false
+        }
         breakpoints={{
-          320: {
-            slidesPerView: 1.2,
+          0: {
+            slidesPerView: 'auto',
+            spaceBetween: 15,
           },
           640: {
             slidesPerView: 2.4,
+            spaceBetween: 20,
           },
           1024: {
             slidesPerView: 3.3,
+            spaceBetween: 20,
           },
           1280: {
             slidesPerView: 4.1,
+            spaceBetween: 20,
           },
           1440: {
             slidesPerView: 4.3,
+            spaceBetween: 20,
           },
         }}
-        className="w-full"
+        className="w-full max-sm:px-[2px]! max-sm:py-1.5!"
       >
         {blogs.map((blog) => (
-          <SwiperSlide key={blog.id}>
+          <SwiperSlide key={blog.id} className="max-sm:w-[221px]!">
             <div className="flex justify-center">
               <Blog blog={blog} />
             </div>

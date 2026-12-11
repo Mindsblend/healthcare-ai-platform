@@ -6,6 +6,7 @@ import ShopHeroSection from '@/components/domain/shop/ShopHeroSection'
 import ProductCategorySection from '@/components/domain/shop/ProductCategorySection'
 import ShopProductsSection from '@/components/domain/shop/ShopProductsSection'
 import ShopBundle from '@/components/domain/shop/ShopBundle'
+import BlogsSection from '@/components/domain/(interface)/BlogsSection'
 import { Fragment } from 'react/jsx-runtime'
 import LoadingBar from '@/components/layout/LoadingBar'
 
@@ -62,6 +63,8 @@ export default function Shop() {
           </Fragment>
         ))}
       </LoadingBar>
+
+      <BlogsSection />
     </div>
   )
 }
