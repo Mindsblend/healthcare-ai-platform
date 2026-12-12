@@ -162,9 +162,7 @@ describe('ProductService.fetchProductBySlug', () => {
     vi.mocked(prisma.product.findMany).mockResolvedValue([
       { id: 42, slug: '  legacy-product  ' },
     ] as any)
-    vi.mocked(prisma.product.findUnique).mockResolvedValue(
-      legacyProduct as any,
-    )
+    vi.mocked(prisma.product.findUnique).mockResolvedValue(legacyProduct as any)
 
     const result = await ProductService.fetchProductBySlug({
       slug: 'legacy-product',
@@ -217,6 +215,7 @@ describe('ProductService.fetchProductsByCategoryId', () => {
     expect(prisma.product.findMany).toHaveBeenCalledWith({
       where: {
         categoryId: 5,
+        isActive: true,
       },
       include: {
         category: true,
@@ -232,6 +231,51 @@ describe('ProductService.fetchProductsByCategoryId', () => {
     })
 
     expect(result).toEqual([])
+  })
+})
+
+describe('ProductService.fetchRelatedProducts', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('only requests active products and excludes the current product', async () => {
+    vi.mocked(prisma.product.findMany).mockResolvedValue([])
+
+    await ProductService.fetchRelatedProducts({
+      categoryId: 5,
+      excludeProductId: 42,
+    })
+
+    expect(prisma.product.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          categoryId: 5,
+          isActive: true,
+          id: { not: 42 },
+        },
+        take: 12,
+      }),
+    )
+  })
+
+  it('uses a custom limit and omits the exclusion when no id is given', async () => {
+    vi.mocked(prisma.product.findMany).mockResolvedValue([])
+
+    await ProductService.fetchRelatedProducts({
+      categoryId: 7,
+      limit: 4,
+    })
+
+    expect(prisma.product.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          categoryId: 7,
+          isActive: true,
+        },
+        take: 4,
+      }),
+    )
   })
 })
 

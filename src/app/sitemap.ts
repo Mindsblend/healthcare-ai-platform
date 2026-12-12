@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 
 import { prisma } from '@/lib/prisma'
+import { productCanonicalUrl } from '@/lib/product-seo'
 import { absoluteUrl, siteUrl } from '@/lib/seo'
 
 /**
@@ -100,7 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const productPages: MetadataRoute.Sitemap =
     products.status === 'fulfilled'
       ? products.value.map((product) => ({
-          url: `${siteUrl}/products/${encodeURIComponent(product.slug)}`,
+          url: productCanonicalUrl(product.slug),
           lastModified: product.updatedAt,
           changeFrequency: 'weekly',
           priority: 0.8,

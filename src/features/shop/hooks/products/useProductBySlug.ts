@@ -7,13 +7,29 @@ import {
   GetProductBySlugResponse,
 } from '../../shop.types'
 
-export function useProductBySlug(input: GetProductBySlugInput) {
-  const [product, setProduct] = useState<GetProductBySlugResponse | null>(null)
-  const [loading, setLoading] = useState(true)
+/**
+ * Loads a product by slug. When the route page already fetched the product on
+ * the server, `initialProduct` is used for the first render and the client
+ * fetch is skipped. This keeps product content in the server-rendered HTML.
+ */
+export function useProductBySlug(
+  input: GetProductBySlugInput,
+  initialProduct?: GetProductBySlugResponse | null,
+) {
+  const [product, setProduct] = useState<GetProductBySlugResponse | null>(
+    initialProduct ?? null,
+  )
+  const [loading, setLoading] = useState(!initialProduct)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!input.slug) {
+      setLoading(false)
+      return
+    }
+
+    if (initialProduct) {
+      setProduct(initialProduct)
       setLoading(false)
       return
     }
@@ -31,7 +47,7 @@ export function useProductBySlug(input: GetProductBySlugInput) {
       }
     }
     load()
-  }, [input.slug])
+  }, [input.slug, initialProduct])
 
   return { product, loading, error }
 }
