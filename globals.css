@@ -90,6 +90,18 @@ body {
   }
 }
 
+.seo-footer-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+details[open] .seo-footer-description {
+  display: block;
+  overflow: visible;
+}
+
 #custom-pagination .swiper-pagination-bullet {
   background-color: #cbcbcb;
   width: 10px;
