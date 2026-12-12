@@ -1,8 +1,16 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 
+import ProductBreadcrumbs from '@/components/domain/shop/product/ProductBreadcrumbs'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { ProductService } from '@/features/shop/services/ProductService'
-import { absoluteUrl, plainText } from '@/lib/seo'
+import {
+  buildProductMetadata,
+  buildProductNotFoundMetadata,
+  buildProductStructuredData,
+  productCanonicalUrl,
+} from '@/lib/product-seo'
+
+import { getProductForProductPage } from './productData'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,180 +21,34 @@ type Props = {
   }>
 }
 
-async function getProduct(slug: string) {
-  return ProductService.fetchProductBySlug({
-    slug: decodeURIComponent(slug).trim(),
-  })
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
 
-  const product = await getProduct(slug)
+  const product = await getProductForProductPage(slug)
 
-  // Product not found
+  // Invalid/inactive slugs must not be indexed.
   if (!product) {
-    return {
-      title: 'محصول پیدا نشد',
-
-      robots: {
-        index: false,
-        follow: false,
-      },
-    }
+    return buildProductNotFoundMetadata()
   }
 
-  const title = `قیمت و خرید ${product.title}`
-
-  const description =
-    plainText(product.description || product.solution || '', 160) ||
-    `قیمت و خرید ${product.title} از ${'دیجی سلامت'}`
-
-  const url = absoluteUrl(`/products/${product.slug}`)
-
-  const image = product.image?.trim() ? absoluteUrl(product.image) : undefined
-
-  return {
-    title,
-    description,
-
-    alternates: {
-      canonical: url,
-    },
-
-    robots: {
-      index: true,
-      follow: true,
-    },
-
-    openGraph: {
-      title,
-      description,
-      url,
-      type: 'website',
-      locale: 'fa_IR',
-      images: image
-        ? [
-            {
-              url: image,
-              alt: product.title,
-            },
-          ]
-        : undefined,
-    },
-
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: image ? [image] : undefined,
-    },
-  }
+  return buildProductMetadata(product)
 }
 
 export default async function ProductLayout({ children, params }: Props) {
   const { slug } = await params
 
-  const product = await getProduct(slug)
+  const product = await getProductForProductPage(slug)
 
-  if (!product) {
-    return <>{children}</>
-  }
+  // Return a real 404 status instead of rendering an empty 200 page.
+  if (!product) notFound()
 
-  const productUrl = absoluteUrl(`/products/${product.slug}`)
-
-  const productDescription = plainText(
-    product.description || product.solution || '',
-    500,
-  )
-
-  const productImage = product.image?.trim()
-    ? [absoluteUrl(product.image)]
-    : undefined
-
-  const price = product.discountedPrice ?? product.price
+  const productUrl = productCanonicalUrl(product.slug)
 
   return (
     <>
-      <JsonLd
-        data={[
-          {
-            '@context': 'https://schema.org',
-            '@type': 'Product',
+      <JsonLd data={buildProductStructuredData(product, productUrl)} />
 
-            name: product.title,
-
-            description: productDescription,
-
-            image: productImage,
-
-            url: productUrl,
-
-            offers: {
-              '@type': 'Offer',
-
-              url: productUrl,
-
-              priceCurrency: 'IRR',
-
-              price: String((product.discountedPrice ?? product.price) * 10),
-
-              availability: 'https://schema.org/InStock',
-
-              seller: {
-                '@type': 'Organization',
-                name: 'دیجی سلامت',
-              },
-            },
-          },
-
-          {
-            '@context': 'https://schema.org',
-            '@type': 'BreadcrumbList',
-
-            itemListElement: [
-              {
-                '@type': 'ListItem',
-                position: 1,
-                name: 'خانه',
-                item: absoluteUrl('/'),
-              },
-              {
-                '@type': 'ListItem',
-                position: 2,
-                name: 'محصولات',
-                item: absoluteUrl('/products'),
-              },
-              {
-                '@type': 'ListItem',
-                position: 3,
-                name: product.title,
-                item: productUrl,
-              },
-            ],
-          },
-
-          ...(product.faqs?.length
-            ? [
-                {
-                  '@context': 'https://schema.org',
-                  '@type': 'FAQPage',
-
-                  mainEntity: product.faqs.map((faq) => ({
-                    '@type': 'Question',
-
-                    name: plainText(faq.question, 300),
-
-                    acceptedAnswer: {
-                      '@type': 'Answer',
-                      text: plainText(faq.answer || '', 1000),
-                    },
-                  })),
-                },
-              ]
-            : []),
-        ]}
-      />
+      <ProductBreadcrumbs title={product.title} category={product.category} />
 
       {children}
     </>

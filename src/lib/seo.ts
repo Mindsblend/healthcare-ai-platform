@@ -52,6 +52,7 @@ export function pageMetadata(input: {
   description?: string | null
   path: string
   image?: string | null
+  imageAlt?: string
   type?: 'website' | 'article'
   noIndex?: boolean
   keywords?: string[]
@@ -64,11 +65,13 @@ export function pageMetadata(input: {
 
   const image = input.image?.trim() ? absoluteUrl(input.image) : defaultOgImage
 
+  const imageAlt = input.imageAlt?.trim() || input.title
+
   const images = input.image?.trim()
     ? [
         {
           url: image,
-          alt: input.title,
+          alt: imageAlt,
         },
       ]
     : [
@@ -76,7 +79,7 @@ export function pageMetadata(input: {
           url: image,
           width: 1200,
           height: 630,
-          alt: input.title,
+          alt: imageAlt,
         },
       ]
 
@@ -125,6 +128,15 @@ export function pageMetadata(input: {
   }
 }
 
+/**
+ * Serializes JSON-LD safely for an inline <script> tag.
+ *
+ * `<` is escaped so a value containing `</script>` cannot terminate the tag,
+ * and the two JavaScript line separators are escaped for older parsers.
+ */
 export function safeJsonLd(value: unknown) {
-  return JSON.stringify(value).replace(/</g, '\\u003c')
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')
 }

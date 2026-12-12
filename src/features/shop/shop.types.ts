@@ -427,6 +427,12 @@ export type ProductDetail = {
   createdAt: Date
   updatedAt: Date
 }
+
+/** Product detail plus the tag joins returned by the product-by-slug query. */
+export type ProductDetailWithTags = ProductDetail & {
+  productTags: { tagId: number }[]
+}
+
 export type GetProductsPreviewResponse = ProductSummary[]
 
 // ============================================
@@ -531,7 +537,7 @@ export interface GetProductBySlugResponse {
     name: string
     iconPath: string
   }
-  feedCategoryId: number
+  feedCategoryId: number | null
   icons: IconType[]
   gains: GainType[]
   faqs: FaqType[]

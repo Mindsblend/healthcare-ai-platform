@@ -1,13 +1,25 @@
 import { prisma } from '@/lib/prisma'
 import {
   ProductSummary,
-  ProductDetail,
+  ProductDetailWithTags,
   CreateProductInput,
   UpdateProductInput,
   DeleteProductInput,
   GetProductBySlugInput,
   GetProductsByCategoryInput,
 } from '../shop.types'
+
+/**
+ * Decode a route slug without throwing on malformed percent-encoding.
+ * Invalid slugs should resolve to "not found", not a 500 response.
+ */
+function safeDecodeSlug(value: string) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
 
 /**
  * Calculate the discounted price on the server.
@@ -64,8 +76,8 @@ export class ProductService {
 
   static async fetchProductBySlug(
     input: GetProductBySlugInput,
-  ): Promise<ProductDetail | null> {
-    const slug = decodeURIComponent(input.slug).trim()
+  ): Promise<ProductDetailWithTags | null> {
+    const slug = safeDecodeSlug(input.slug).trim()
 
     if (!slug) return null
 
@@ -129,10 +141,50 @@ export class ProductService {
     return prisma.product.findMany({
       where: {
         categoryId,
+        isActive: true,
       },
       include: {
         category: true,
       },
+    })
+  }
+
+  /**
+   * Related products for the product page. Only active products are returned
+   * so the rendered internal links never point at inactive/missing products.
+   */
+  static async fetchRelatedProducts(input: {
+    categoryId: number
+    excludeProductId?: number
+    limit?: number
+  }): Promise<ProductSummary[]> {
+    const { categoryId, excludeProductId, limit = 12 } = input
+
+    return prisma.product.findMany({
+      where: {
+        categoryId,
+        isActive: true,
+        ...(excludeProductId ? { id: { not: excludeProductId } } : {}),
+      },
+      select: {
+        id: true,
+        title: true,
+        price: true,
+        discount: true,
+        discountedPrice: true,
+        solution: true,
+        slug: true,
+        image: true,
+        categoryId: true,
+        category: {
+          select: {
+            name: true,
+            iconPath: true,
+          },
+        },
+      },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+      take: limit,
     })
   }
 
@@ -182,13 +234,15 @@ export class ProductService {
         image,
         description,
 
-        ...(tagIds ? {
-          productTags: {
-            create: tagIds.map((tagId) => ({
-              tag: { connect: { id: tagId } },
-            })),
-          },
-        } : {}),
+        ...(tagIds
+          ? {
+              productTags: {
+                create: tagIds.map((tagId) => ({
+                  tag: { connect: { id: tagId } },
+                })),
+              },
+            }
+          : {}),
 
         icons: {
           create: icons.map((i) => ({

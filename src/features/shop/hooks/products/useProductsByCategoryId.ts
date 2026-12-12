@@ -7,14 +7,28 @@ import {
   GetProductsByCategoryResponse,
 } from '../../shop.types'
 
-export function useProductsByCategoryId(input: GetProductsByCategoryInput) {
+/**
+ * Loads related products for a category. The product route pre-fetches the
+ * first batch on the server so related-product links are present in the
+ * initial HTML; in that case the client fetch is skipped.
+ */
+export function useProductsByCategoryId(
+  input: GetProductsByCategoryInput,
+  initialProducts?: GetProductsByCategoryResponse[],
+) {
   const [productsByCategoryId, setProductsByCategoryId] = useState<
     GetProductsByCategoryResponse[]
-  >([])
-  const [loading, setLoading] = useState(true)
+  >(initialProducts ?? [])
+  const [loading, setLoading] = useState(!initialProducts)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    if (initialProducts) {
+      setProductsByCategoryId(initialProducts)
+      setLoading(false)
+      return
+    }
+
     if (!input.categoryId) {
       setLoading(false)
       return
@@ -33,7 +47,7 @@ export function useProductsByCategoryId(input: GetProductsByCategoryInput) {
       }
     }
     load()
-  }, [input.categoryId])
+  }, [input.categoryId, initialProducts])
 
   return { productsByCategoryId, loading, error }
 }
