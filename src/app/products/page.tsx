@@ -571,9 +571,394 @@ const ProductsGrid = memo(function ProductsGrid({
       <div ref={sentinelRef} aria-hidden="true" className="h-px w-full" />
 
       {!hasMore && !isLoadingMore && totalFilteredCount > ITEMS_PER_PAGE && (
-        <p className="font-ray py-8 text-center text-xs text-gray-400">
-          محصول دیگری برای نمایش وجود ندارد
-        </p>
+        <div className="font-ray py-8 text-gray-600">
+          <section className="digisalamat-seo-content space-y-6 text-sm leading-8 sm:text-base">
+            <h2 className="text-xl leading-relaxed font-extrabold text-gray-900 sm:text-2xl">
+              خرید آنلاین محصولات سالم و طبیعی از دیجی سلامت
+            </h2>
+
+            <p>
+              <strong className="font-bold text-gray-800">دیجی سلامت</strong>{' '}
+              فروشگاه اینترنتی محصولات سالم، طبیعی و متنوع است که تلاش می‌کند
+              نیازهای روزمره شما را برای انتخاب سبک زندگی سالم‌تر فراهم کند. در
+              این فروشگاه می‌توانید انواع محصولات غذایی، خوراکی‌های طبیعی،
+              فرآورده‌های گیاهی، محصولات مراقبت از پوست و مو و کالاهای بهداشتی
+              را مشاهده و به‌صورت آنلاین خریداری کنید. از{' '}
+              <a
+                href="/products/عسل-سه-ستاره"
+                className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+              >
+                عسل طبیعی
+              </a>
+              ،{' '}
+              <a
+                href="/products/روغن-زیتون"
+                className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+              >
+                روغن زیتون
+              </a>{' '}
+              و{' '}
+              <a
+                href="/products/ارده-کنجد"
+                className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+              >
+                ارده کنجد
+              </a>{' '}
+              گرفته تا دمنوش‌های گیاهی، ادویه‌جات، محصولات مراقبتی و شوینده‌های
+              کاربردی، مجموعه‌ای متنوع از محصولات در دیجی سلامت گردآوری شده‌اند
+              تا انتخاب و خرید برای شما آسان‌تر باشد.
+            </p>
+
+            <section className="space-y-2">
+              <h3 className="text-lg font-bold text-gray-800 sm:text-xl">
+                محصولات غذایی و خوراکی‌های طبیعی
+              </h3>
+              <p>
+                در دیجی سلامت می‌توانید انواع محصولات غذایی و خوراکی‌های
+                پرکاربرد را پیدا کنید.{' '}
+                <a
+                  href="/products/عسل-سه-ستاره"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  عسل طبیعی
+                </a>
+                ،{' '}
+                <a
+                  href="/products/حلوا-ارده-عسلی"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  حلوا ارده
+                </a>
+                ،{' '}
+                <a
+                  href="/products/سه-شیره"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  سه شیره
+                </a>
+                ،{' '}
+                <a
+                  href="products/کشک-پودری"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  کشک پودری
+                </a>
+                ،{' '}
+                <a
+                  href="/products/روغن-زیتون"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  روغن زیتون
+                </a>
+                ،{' '}
+                <a
+                  href="products/روغن-ارده-کنجد"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  روغن کنجد
+                </a>
+                ،{' '}
+                <a
+                  href="/products/سرکه-انگور-انگیزه"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  سرکه انگور
+                </a>
+                ،{' '}
+                <a
+                  href="/products/سرکه-سیب"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  سرکه سیب
+                </a>
+                ،{' '}
+                <a
+                  href="/products/زعفران-دختر-پیچ"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  زعفران
+                </a>
+                ، نان و پاستا از جمله محصولاتی هستند که برای مصرف روزانه و تهیه
+                وعده‌های غذایی در دسترس شما قرار دارند.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-lg font-bold text-gray-800 sm:text-xl">
+                عسل، ارده و فرآورده‌های طبیعی
+              </h3>
+              <p>
+                عسل و فرآورده‌های کنجدی از محصولات متنوع فروشگاه دیجی سلامت
+                هستند. انواع{' '}
+                <a
+                  href="/products/عسل-دانش"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  عسل دانش
+                </a>
+                ،{' '}
+                <a
+                  href="/products/عسل-شاهانی"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  عسل شاهانی
+                </a>
+                ،{' '}
+                <a
+                  href="/products/ارده-کنجد-سبوس-دار"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  ارده کنجد سبوس‌دار
+                </a>
+                ،{' '}
+                <a
+                  href="/products/حلوا-ارده-عسلی"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  حلوا ارده عسلی
+                </a>{' '}
+                و{' '}
+                <a
+                  href="/products/روغن-ارده-کنجد"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  روغن ارده کنجد
+                </a>{' '}
+                را می‌توانید بررسی کنید و متناسب با نیاز و سلیقه خود سفارش دهید.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-lg font-bold text-gray-800 sm:text-xl">
+                ادویه‌جات و گیاهان معطر
+              </h3>
+              <p>
+                برای ایجاد تنوع در طعم و عطر غذاها، مجموعه‌ای از ادویه‌ها و
+                گیاهان معطر در دیجی سلامت عرضه می‌شود.{' '}
+                <a
+                  href="/products/دارچین-قلم"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  دارچین قلم
+                </a>
+                ،{' '}
+                <a
+                  href="/products/دارچین-نرم"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  دارچین نرم
+                </a>
+                ،{' '}
+                <a
+                  href="/products/فلفل-سیاه-نرم"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  فلفل سیاه
+                </a>
+                ،{' '}
+                <a
+                  href="/products/زنجبیل-نرم"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  زنجبیل
+                </a>
+                ،{' '}
+                <a
+                  href="/products/سماق"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  سماق
+                </a>
+                ،{' '}
+                <a
+                  href="/products/هل"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  هل
+                </a>
+                ،{' '}
+                <a
+                  href="/products/سیاه-دانه"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  سیاه‌دانه
+                </a>{' '}
+                و{' '}
+                <a
+                  href="/products/زعفران-دختر-پیچ"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  زعفران
+                </a>{' '}
+                از جمله محصولات این دسته هستند که می‌توانید به‌صورت آنلاین تهیه
+                کنید.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-lg font-bold text-gray-800 sm:text-xl">
+                دمنوش‌ها و شربت‌های گیاهی
+              </h3>
+              <p>
+                اگر به نوشیدنی‌های سنتی و طعم‌های گیاهی علاقه دارید، می‌توانید
+                انواع دمنوش و شربت را در دیجی سلامت مشاهده کنید.{' '}
+                <a
+                  href="/products/چای-مبارک"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  چای مبارک
+                </a>
+                ،{' '}
+                <a
+                  href="/products/شربت-نعناع"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  شربت نعناع
+                </a>
+                ،{' '}
+                <a
+                  href="/products/شربت-پنیرک"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  شربت پنیرک
+                </a>
+                ،{' '}
+                <a
+                  href="/products/شربت-گل-گاوزبان"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  شربت گل گاوزبان
+                </a>{' '}
+                و{' '}
+                <a
+                  href="/products/سکنجبین-عسلی"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  سکنجبین عسلی
+                </a>{' '}
+                از جمله محصولات این بخش هستند.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-lg font-bold text-gray-800 sm:text-xl">
+                محصولات مراقبت از پوست و مو
+              </h3>
+              <p>
+                دیجی سلامت علاوه بر محصولات غذایی، مجموعه‌ای از محصولات مراقبت
+                شخصی و زیبایی را نیز ارائه می‌کند.{' '}
+                <a
+                  href="/products/شامپو-۴۰-گیاه-موی-چرب"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  شامپو ۴۰ گیاه موهای چرب
+                </a>
+                ،{' '}
+                <a
+                  href="/products/شامپو-۴۰-گیاه-موی-خشک"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  شامپو ۴۰ گیاه موهای خشک
+                </a>
+                ،{' '}
+                <a
+                  href="/products/شامپو-۴۰-گیاه-موی-معمولی"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  شامپو ۴۰ گیاه موهای معمولی
+                </a>
+                ،{' '}
+                <a
+                  href="/products/نرم-کننده-مو"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  نرم‌کننده مو
+                </a>
+                ،{' '}
+                <a
+                  href="/products/کرم-آبرسان"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  کرم آبرسان
+                </a>
+                ،{' '}
+                <a
+                  href="/products/کرم-عسل"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  کرم عسل
+                </a>
+                ،{' '}
+                <a
+                  href="/products/کرم-زالو-حلزون"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  کرم زالو حلزون
+                </a>
+                ،{' '}
+                <a
+                  href="/products/ژل-تقویت-کننده-ابرو"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  ژل تقویت‌کننده ابرو
+                </a>{' '}
+                از محصولات این دسته‌بندی هستند.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-lg font-bold text-gray-800 sm:text-xl">
+                محصولات بهداشتی و شوینده
+              </h3>
+              <p>
+                برای نیازهای روزمره بهداشتی نیز می‌توانید محصولاتی مانند{' '}
+                <a
+                  href="/products/صابون-شغاری-زیتون"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  صابون شغاری زیتون
+                </a>
+                ،{' '}
+                <a
+                  href="/products/صابون-شغاری-قهوه-ای"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  صابون شغاری قهوه‌ای
+                </a>
+                ،{' '}
+                <a
+                  href="/products/مایع-ظرفشویی"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  مایع ظرفشویی
+                </a>{' '}
+                و{' '}
+                <a
+                  href="/products/مایع-دستشویی"
+                  className="font-semibold text-emerald-700 underline-offset-4 transition-colors duration-200 hover:text-emerald-900 hover:underline"
+                >
+                  مایع دستشویی
+                </a>{' '}
+                را در فروشگاه دیجی سلامت بررسی و خریداری کنید.
+              </p>
+            </section>
+
+            <section className="space-y-2">
+              <h3 className="text-lg font-bold text-gray-800 sm:text-xl">
+                خرید آنلاین محصولات متنوع از دیجی سلامت
+              </h3>
+              <p>
+                در دیجی سلامت تلاش می‌کنیم مجموعه‌ای متنوع از محصولات غذایی،
+                طبیعی، گیاهی، مراقبتی و بهداشتی را در یک فروشگاه اینترنتی در
+                اختیار شما قرار دهیم. با مشاهده مشخصات و قیمت محصولات، می‌توانید
+                گزینه موردنظر خود را انتخاب کرده و سفارش خود را به‌صورت آنلاین
+                ثبت کنید.{' '}
+                <strong className="font-bold text-gray-800">دیجی سلامت</strong>{' '}
+                همراه شما برای انتخاب آگاهانه‌تر و ساختن سبک زندگی سالم‌تر است.
+              </p>
+            </section>
+          </section>
+        </div>
       )}
     </>
   )

@@ -9,7 +9,7 @@ const Footer = () => {
     >
       <div className="flex flex-col sm:flex-row sm:justify-between">
         {/* RIGHT SIDE — Logo + Paragraph + Social Icons + Numbers */}
-        <div className="flex w-full max-w-sm flex-col justify-between sm:items-start sm:text-right">
+        <div className="flex w-full max-w-sm flex-col justify-between sm:max-w-xl sm:items-start sm:text-right">
           {/* Logo */}
           <div className="flex justify-start">
             <Image
@@ -22,15 +22,16 @@ const Footer = () => {
           </div>
 
           {/* Paragraph */}
-          <p className="font-ray mb-4 text-base text-wrap text-[#555555] sm:max-w-2xs sm:text-right xl:max-w-lg">
-            انتخاب ارگانیک امروز، یعنی هدیه‌دادن آینده‌ای سالم‌تر به فرزندان؛ با
-            عادت‌های درست و بدنی پاک‌تر و محیطی سبزتر.
+          <p className="font-ray mb-4 text-base text-wrap text-[#555555] sm:max-w-sm sm:text-right xl:max-w-xl">
+            دیجی سلامت، فروشگاه آنلاین محصولات سالم و طبیعی؛ همراه شما در خرید
+            محصولات غذایی، مراقبتی و زندگی سالم. با دیجی سلامت، انتخابی آگاهانه
+            برای سلامتی خود و خانواده داشته باشید.
           </p>
 
           {/* Numbers */}
-          <div className="font-ray flex flex-wrap text-base font-extrabold text-[#161A1D] sm:justify-start">
+          <div className="font-ray flex max-w-sm flex-wrap text-base font-extrabold text-[#161A1D] sm:justify-start">
             <span className="tracking-widest">
-              پشتیبانی تلفنی: ۰۲۱۶۶۴۳۱۹۵۵, ۰۹۱۲۸۴۵۵۹۰۷
+              پشتیبانی تلفنی: ۶۶۴۳۱۹۵۵, ۶۶۵۶۶۹۰۶
             </span>
             <p className="font-ray mt-0.5 text-sm font-normal text-[#555555]">
               ۷ روز هفته، ۲۴ ساعته در خدمت شما هستیم
