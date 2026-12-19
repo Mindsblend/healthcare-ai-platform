@@ -7,6 +7,7 @@ import {
   GetBlogBySlugInput,
   GetBlogBySlugResponse,
   BlogSummary,
+  UpdateBlogInput,
 } from '../shop.types'
 
 export class BlogService {
@@ -45,6 +46,45 @@ export class BlogService {
         content,
         authorTitle,
       },
+    })
+  }
+
+  static async updateBlog(input: UpdateBlogInput) {
+    const {
+      id,
+      title,
+      slug,
+      description,
+      image,
+      author,
+      authorImage,
+      content,
+      authorTitle,
+    } = input
+
+    const data: {
+      title?: string
+      slug?: string
+      description?: string
+      image?: string
+      author?: string
+      authorImage?: string
+      content?: string
+      authorTitle?: string
+    } = {}
+
+    if (title !== undefined) data.title = title
+    if (slug !== undefined) data.slug = slug
+    if (description !== undefined) data.description = description
+    if (image !== undefined) data.image = image
+    if (author !== undefined) data.author = author
+    if (authorImage !== undefined) data.authorImage = authorImage
+    if (content !== undefined) data.content = content
+    if (authorTitle !== undefined) data.authorTitle = authorTitle
+
+    return prisma.blog.update({
+      where: { id },
+      data,
     })
   }
 
