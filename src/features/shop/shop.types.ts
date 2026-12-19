@@ -57,6 +57,30 @@ export interface DeleteBlogResponse {
   success: boolean
 }
 
+export interface UpdateBlogInput {
+  id: number
+  title?: string
+  slug?: string
+  description?: string
+  image?: string
+  author?: string
+  authorImage?: string
+  authorTitle?: string
+  content?: string
+}
+
+export interface UpdateBlogResponse {
+  id: number
+  title: string
+  slug: string
+  description: string
+  image: string
+  author: string
+  authorImage: string
+  authorTitle: string
+  content: string
+}
+
 export interface GetBlogBySlugInput {
   slug: string
 }
@@ -69,6 +93,7 @@ export interface GetBlogBySlugResponse {
   image: string
   author: string
   authorImage: string
+  authorTitle: string
   slug: string
   createdAt: Date
   updatedAt: Date

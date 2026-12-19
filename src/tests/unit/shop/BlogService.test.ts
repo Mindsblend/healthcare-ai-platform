@@ -8,6 +8,7 @@ vi.mock('@/lib/prisma', () => ({
       findMany: vi.fn(),
       findUnique: vi.fn(),
       create: vi.fn(),
+      update: vi.fn(),
       delete: vi.fn(),
     },
   },
@@ -136,6 +137,44 @@ describe('BlogService', () => {
           authorTitle: 'Software Engineer',
         }),
       ).rejects.toThrow('Create failed')
+    })
+  })
+
+  describe('updateBlog', () => {
+    it('updates a blog with the supplied fields', async () => {
+      const input = {
+        id: 1,
+        title: 'Updated Blog',
+        slug: 'updated-blog',
+        description: 'Updated description',
+        content: 'Updated content',
+      }
+      const updatedBlog = { ...input, author: 'Ashkan' }
+
+      vi.mocked(prisma.blog.update).mockResolvedValue(updatedBlog as any)
+
+      const result = await BlogService.updateBlog(input)
+
+      expect(result).toEqual(updatedBlog)
+      expect(prisma.blog.update).toHaveBeenCalledWith({
+        where: { id: 1 },
+        data: {
+          title: 'Updated Blog',
+          slug: 'updated-blog',
+          description: 'Updated description',
+          content: 'Updated content',
+        },
+      })
+    })
+
+    it('propagates Prisma errors', async () => {
+      vi.mocked(prisma.blog.update).mockRejectedValue(
+        new Error('Record not found'),
+      )
+
+      await expect(
+        BlogService.updateBlog({ id: 999, title: 'Missing' }),
+      ).rejects.toThrow('Record not found')
     })
   })
 

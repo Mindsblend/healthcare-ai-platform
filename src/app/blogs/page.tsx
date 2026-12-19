@@ -1,129 +1,226 @@
 'use client'
 
-import { useBlogsPreview } from '@/features/shop/hooks/blogs/useBlogsPreview'
-import Blog from '@/components/layout/Blog'
-import { BlogPreview } from '@/features/shop/shop.types'
 import Image from 'next/image'
-import LoadingBar from '@/components/layout/LoadingBar'
 import Link from 'next/link'
+import Blog from '@/components/layout/Blog'
+import LoadingBar from '@/components/layout/LoadingBar'
+import { useBlogsPreview } from '@/features/shop/hooks/blogs/useBlogsPreview'
+import type { BlogPreview } from '@/features/shop/shop.types'
 
-const page = () => {
-  const { blogs, loading, error } = useBlogsPreview()
+const formatDate = new Intl.DateTimeFormat('fa-IR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Asia/Tehran',
+})
 
-  const sortedBlogs: BlogPreview[] = [...blogs].sort(
-    (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+function updatedAt(blog: BlogPreview) {
+  const time = new Date(blog.updatedAt).getTime()
+  return Number.isFinite(time) ? time : -Infinity
+}
+
+function getExcerpt(html: string) {
+  return html
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&zwnj;|&#8204;/gi, '\u200c')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&amp;/gi, '&')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+function FeaturedBlog({ blog }: { blog: BlogPreview }) {
+  const date = updatedAt(blog)
+  const excerpt = getExcerpt(blog.description ?? '')
+
+  return (
+    <article>
+      <Link
+        href={`/blogs/${blog.slug}`}
+        aria-label={`مطالعه مقالهٔ ${blog.title}`}
+        className="group grid overflow-hidden rounded-3xl bg-[#B4E4FF]/25 text-[#161A1D] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#161A1D] lg:grid-cols-[47%_53%] lg:rounded-[32px]"
+      >
+        <div className="relative aspect-[16/10] overflow-hidden bg-[#F2F2F2] sm:aspect-video lg:order-last lg:aspect-auto lg:min-h-[430px]">
+          <Image
+            src={blog.image || '/images/default-blog.png'}
+            alt=""
+            fill
+            priority
+            unoptimized={/^https?:\/\//i.test(blog.image ?? '')}
+            sizes="(min-width: 1280px) 656px, (min-width: 1024px) 53vw, 100vw"
+            className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
+          />
+        </div>
+
+        <div className="relative isolate flex min-w-0 flex-col items-start justify-center overflow-hidden p-6 sm:p-9 xl:p-12">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 170 200"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.3"
+            className="pointer-events-none absolute -bottom-6 -left-3 -z-10 w-32 text-[#B4E4FF] sm:w-44"
+          >
+            <path d="M1 200Q71 134 94 32M32 166Q79 141 140 140" />
+            <path d="M73 105Q63 50 110 6Q111 70 73 105ZM58 134Q19 96 37 44Q68 80 58 134ZM61 127Q80 82 155 68Q113 125 61 127ZM25 172Q72 119 165 136Q93 174 25 172ZM30 162Q3 156 0 96Q42 124 30 162Z" />
+          </svg>
+
+          <div className="font-ray flex items-center gap-2 text-sm font-bold text-[#161A1D]">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              className="size-5 text-[#B4E4FF]"
+            >
+              <path d="M12 2v20M2 12h20M5 5l14 14M5 19 19 5" />
+            </svg>
+            تازه‌ترین مقاله
+          </div>
+
+          <h2 className="font-aria mt-3 text-2xl leading-[1.55] font-extrabold text-balance break-words sm:text-3xl xl:text-4xl">
+            {blog.title}
+          </h2>
+
+          {excerpt && (
+            <p className="font-ray mt-3 line-clamp-3 text-base leading-8 break-words text-[#454B50]">
+              {excerpt}
+            </p>
+          )}
+
+          <div className="font-ray mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+            {blog.author && (
+              <span className="flex items-center gap-2.5 font-bold">
+                <Image
+                  src={blog.authorImage || '/images/default-avatar.png'}
+                  alt=""
+                  width={40}
+                  height={40}
+                  unoptimized={/^https?:\/\//i.test(blog.authorImage ?? '')}
+                  className="size-10 rounded-full object-cover ring-2 ring-white"
+                />
+                <bdi>{blog.author}</bdi>
+              </span>
+            )}
+
+            {Number.isFinite(date) && (
+              <time
+                dateTime={new Date(date).toISOString()}
+                className="text-[#51585D]"
+              >
+                <span className="sr-only">آخرین به‌روزرسانی </span>
+                {formatDate.format(date)}
+              </time>
+            )}
+          </div>
+
+          <span className="font-ray mt-7 inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#161A1D] px-7 py-3 text-base font-bold text-white transition-colors group-hover:bg-black sm:w-auto">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              strokeLinejoin="round"
+              className="size-5"
+            >
+              <path d="M12 6C8.5 3.7 5 4 2 5v14c3-1 6.5-1.3 10 1 3.5-2.3 7-2 10-1V5c-3-1-6.5-1.3-10 1Zm0 0v14" />
+            </svg>
+            مطالعه مقاله
+          </span>
+        </div>
+      </Link>
+    </article>
   )
+}
 
-  const latestBlog: BlogPreview | undefined = sortedBlogs[0]
-  const remainingBlogs: BlogPreview[] = sortedBlogs.slice(1)
+export default function BlogsPage() {
+  const { blogs, loading, error } = useBlogsPreview()
+  const [latestBlog, ...remainingBlogs] = [...(blogs ?? [])].sort(
+    (a, b) => updatedAt(b) - updatedAt(a),
+  )
 
   return (
     <LoadingBar
       loading={loading}
       error={error}
-      loadingText="در حال بارگذاری بلاگ ها..."
+      loadingText="در حال بارگذاری مقاله‌ها…"
     >
-      {!blogs || blogs.length === 0 ? (
-        <div className="container mt-28 text-center">
-          <p>هیچ بلاگی یافت نشد</p>
-        </div>
-      ) : (
-        <div className="container pt-15.5 sm:pt-20.75 xl:pt-25">
-          <div className="flex flex-col items-center gap-2 text-center">
-            <h1 className="font-aria text-color-title-on-light max-w-lg text-3xl font-extrabold sm:text-4xl xl:max-w-3xl xl:text-[50px]">
-              راهنمای کامل برای زندگی با انرژی و طول عمر بیشتر
-            </h1>
-            <p className="font-ray text-color-title-on-light mt-5 max-w-xl text-xs sm:text-sm xl:text-lg">
-              زندگی روزمره پر از فشار، تغذیه ناسالم و استرس‌های پنهان است که
-              اغلب ما متوجه اثرات آن بر بدن و ذهن‌مان نمی‌شویم. این صفحه برای
-              شما ساخته شده تا با ارائه مقالات علمی، توصیه‌های عملی و راهکارهای
-              شخصی‌سازی‌شده، مسیر شما را به سمت سلامتی پایدار، انرژی بیشتر و طول
-              عمر بالاتر هموار کند.
-            </p>
-          </div>
+      <div
+        dir="rtl"
+        lang="fa"
+        className="container mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 xl:pt-20"
+      >
+        <header className="mx-auto mb-8 max-w-4xl text-center sm:mb-12">
+          <h1 className="font-aria text-color-title-on-light text-3xl leading-[1.6] font-extrabold text-balance sm:text-4xl xl:text-5xl">
+            زندگی با انرژی و{' '}
+            <span className="relative inline-block whitespace-nowrap text-[#161A1D]">
+              طول عمر بیشتر
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 280 16"
+                preserveAspectRatio="none"
+                className="absolute inset-x-0 bottom-0 h-[0.3em] w-full fill-[#B4E4FF]"
+              >
+                <path d="M2 13Q89 -5 278 9Q121 5 2 16ZM45 15Q170 3 260 13Q149 8 45 15Z" />
+              </svg>
+            </span>
+          </h1>
+          <p className="font-ray mx-auto mt-4 max-w-2xl text-base leading-8 text-balance text-[#51585D] sm:text-lg sm:leading-9">
+            مقاله‌های علمی و راهکارهای ساده برای تغذیه بهتر، آرامش ذهن و ساختن
+            عادت‌های سالم در زندگی روزمره
+          </p>
+        </header>
 
-          {/* Latest Blog */}
-          <div className="bg-page mt-14 flex w-full flex-col gap-4 rounded-3xl border border-black/25 px-2 py-3 lg:min-h-135.5 lg:flex-row lg:gap-7">
-            {/* content */}
-            <div className="order-2 flex flex-col rounded-3xl bg-[#F2F2F2] px-5 py-4 lg:order-0 lg:grow lg:px-12 lg:py-6">
-              {/* text */}
-              <div className="text-color-title-on-light">
-                <h1 className="font-aria text-2xl font-extrabold lg:text-5xl">
-                  {latestBlog.title}
-                </h1>
+        {latestBlog ? (
+          <>
+            <FeaturedBlog blog={latestBlog} />
 
-                <div className="font-ray mt-1.5 text-sm font-medium">
-                  <div
-                    dangerouslySetInnerHTML={{ __html: latestBlog.description }}
-                  ></div>
-                  <span className="text-color-body-on-light mr-1.5 inline-flex cursor-pointer items-center">
-                    ادامه مطلب
-                    <Image
-                      src="/images/left-arrow.svg"
-                      alt="read more"
-                      width={16}
-                      height={16}
-                    />
-                  </span>
+            {remainingBlogs.length > 0 && (
+              <section aria-labelledby="more-blogs" className="mt-12 sm:mt-16">
+                <div className="mb-6 flex items-center gap-3 sm:mb-8">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 26 28"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    className="size-6 text-[#B4E4FF]"
+                  >
+                    <path d="M23 11 21 2M15 15 6 5M11 23 2 20" />
+                  </svg>
+                  <h2
+                    id="more-blogs"
+                    className="font-aria text-color-title-on-light text-2xl font-extrabold sm:text-3xl"
+                  >
+                    مقاله‌های بیشتر
+                  </h2>
+                  <span className="mr-2 h-px flex-1 bg-black/10" />
                 </div>
-              </div>
 
-              {/* footer */}
-              <div className="mt-auto flex flex-col-reverse gap-4 pt-6 lg:flex-row lg:items-center lg:justify-between">
-                <Link
-                  href={'/blogs/' + latestBlog.slug}
-                  className="text-color-title-on-dark font-ray flex h-12 w-full shrink-0 items-center justify-center rounded-3xl bg-black px-7 whitespace-nowrap lg:w-41.25"
-                >
-                  مطالعه بیشتر
-                </Link>
-
-                <div className="flex shrink-0 items-center gap-2.5">
-                  <Image
-                    src={latestBlog.authorImage || '/images/default-avatar.png'}
-                    alt="writer image"
-                    width={46}
-                    height={46}
-                    className="rounded-full"
-                  />
-                  <div>
-                    <h1 className="font-aria text-color-title-on-light text-[16px] font-extrabold">
-                      {latestBlog.author}
-                    </h1>
-                    <p className="font-ray text-color-title-on-light text-[14px]">
-                      نویسنده و پژوهشگر
-                    </p>
-                  </div>
+                <div className="grid grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                  {remainingBlogs.map((blog) => (
+                    <Blog key={blog.id} blog={blog} />
+                  ))}
                 </div>
-              </div>
-            </div>
-            {/* image */}
-            <div
-              className="relative order-1 h-100 w-full rounded-3xl bg-cover bg-center lg:order-0 lg:h-auto lg:max-w-185"
-              style={{
-                backgroundImage: `url(${latestBlog.image || '/images/default-blog.png'})`,
-              }}
-            >
-              <div className="bg-page absolute top-3.5 right-4 z-10 h-12 w-12 rounded-full p-2.5">
-                <Image
-                  src="/images/binoculars.svg"
-                  alt="Product icon"
-                  width={30}
-                  height={30}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* All Blogs */}
-          <div className="mt-14 grid flex-1 grid-cols-1 justify-items-center gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {remainingBlogs.map((blog) => (
-              <Blog key={blog.id} blog={blog} />
-            ))}
-          </div>
-        </div>
-      )}
+              </section>
+            )}
+          </>
+        ) : (
+          <p
+            role="status"
+            className="font-ray rounded-3xl bg-[#F2F2F2] px-5 py-16 text-center text-[#454B50]"
+          >
+            هنوز مقاله‌ای منتشر نشده است.
+          </p>
+        )}
+      </div>
     </LoadingBar>
   )
 }
-
-export default page
