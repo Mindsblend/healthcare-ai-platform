@@ -36,6 +36,18 @@ export type ProductSeoSource = {
   isActive?: boolean
   category?: { id: number; name: string } | null
   faqs?: FaqType[] | null
+  reviewSummary?: {
+    averageRating: number
+    reviewCount: number
+    ratingDistribution: { rating: number; count: number }[]
+  } | null
+  approvedReviews?: {
+    author: string
+    datePublished: string
+    reviewRating: { ratingValue: number }
+    reviewBody: string
+    name?: string
+  }[] | null
 }
 
 type JsonLdNode = Record<string, unknown>
@@ -123,6 +135,43 @@ export function buildProductJsonLd(
 
   const image = product.image?.trim() ? [absoluteUrl(product.image)] : undefined
 
+  const reviewSummary = product.reviewSummary
+
+  const aggregateRating =
+    reviewSummary && reviewSummary.reviewCount > 0
+      ? {
+          '@type': 'AggregateRating',
+          ratingValue: reviewSummary.averageRating,
+          ratingCount: reviewSummary.reviewCount,
+          bestRating: 5,
+          worstRating: 1,
+        }
+      : undefined
+
+  const reviews =
+    product.approvedReviews && product.approvedReviews.length > 0
+      ? product.approvedReviews.map((review) => ({
+          '@type': 'Review',
+          author: {
+            '@type': 'Person',
+            name: review.author,
+          },
+          datePublished: review.datePublished,
+          reviewRating: {
+            '@type': 'Rating',
+            ratingValue: review.reviewRating.ratingValue,
+            bestRating: 5,
+            worstRating: 1,
+          },
+          reviewBody: review.reviewBody,
+          ...(review.name ? { name: review.name } : {}),
+          publisher: {
+            '@type': 'Organization',
+            name: siteName,
+          },
+        }))
+      : undefined
+
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -135,6 +184,9 @@ export function buildProductJsonLd(
     url,
 
     ...(product.category?.name ? { category: product.category.name } : {}),
+
+    ...(aggregateRating ? { aggregateRating } : {}),
+    ...(reviews ? { review: reviews } : {}),
 
     // No SKU or brand field exists in the database, so those properties are
     // intentionally omitted instead of being derived from an internal id.

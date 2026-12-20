@@ -1008,3 +1008,81 @@ export interface PaymentVerifyResponse {
   refId?: number
   message?: string
 }
+
+// ============================================
+// PRODUCT REVIEW TYPES
+// ============================================
+
+export type ReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
+
+export interface ProductReview {
+  id: string
+  productId: number
+  userId: string
+  /** Display name entered by the reviewer (falls back to the account name). */
+  authorName: string | null
+  rating: number
+  title: string | null
+  comment: string
+  status: ReviewStatus
+  isVerifiedPurchase: boolean
+  createdAt: Date
+  updatedAt: Date
+  user?: {
+    id: string
+    firstName: string | null
+    lastName: string | null
+  } | null
+}
+
+export interface ProductReviewSummary {
+  averageRating: number
+  reviewCount: number
+  ratingDistribution: {
+    rating: number
+    count: number
+    percentage: number
+  }[]
+}
+
+export interface CreateProductReviewInput {
+  productId: number
+  authorName?: string | null
+  rating: number
+  title?: string | null
+  comment: string
+}
+
+export interface UpdateProductReviewInput {
+  authorName?: string | null
+  rating?: number
+  title?: string | null
+  comment?: string
+}
+
+export interface ProductReviewFilters {
+  productId?: number
+  userId?: string
+  rating?: number
+  status?: ReviewStatus
+  search?: string
+  page?: number
+  limit?: number
+  sortBy?: 'createdAt' | 'rating'
+  sortOrder?: 'asc' | 'desc'
+}
+
+export interface ProductReviewListResponse {
+  reviews: ProductReview[]
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
+}
+
+export interface ModerateReviewInput {
+  reviewId: string
+  status: 'APPROVED' | 'REJECTED'
+}
