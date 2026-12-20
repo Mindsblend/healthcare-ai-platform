@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 
+import { getSession } from '@/features/auth/services/sessionService'
 import { ProductService } from '@/features/shop/services/ProductService'
 
 import ProductPageClient from './ProductPageClient'
@@ -10,6 +11,11 @@ type Props = {
     slug: string
   }>
 }
+
+export type InitialSession = {
+  isAuthenticated: boolean
+  userId: string | null
+} | null
 
 /**
  * Server route wrapper.
@@ -30,12 +36,19 @@ export default async function ProductPage({ params }: Props) {
     excludeProductId: product.id,
   })
 
+  const session = await getSession()
+
+  const initialSession: InitialSession = session
+    ? { isAuthenticated: true, userId: session.id }
+    : null
+
   return (
     <ProductPageClient
       key={product.slug}
       slug={product.slug}
       initialProduct={toProductPageData(product)}
       initialRelatedProducts={relatedProducts}
+      initialSession={initialSession}
     />
   )
 }

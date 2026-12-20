@@ -158,3 +158,169 @@ describe('buildProductStructuredData', () => {
     ])
   })
 })
+
+describe('buildProductJsonLd with reviews', () => {
+  const productWithReviews = {
+    ...baseProduct,
+    reviewSummary: {
+      averageRating: 4.5,
+      reviewCount: 4,
+      ratingDistribution: [
+        { rating: 5, count: 2 },
+        { rating: 4, count: 2 },
+      ],
+    },
+    approvedReviews: [
+      {
+        author: 'کاربر یک',
+        datePublished: '2026-09-29T10:00:00Z',
+        reviewRating: { ratingValue: 5 },
+        reviewBody: 'محصول عالی است.',
+        name: 'بسیار خوب',
+      },
+      {
+        author: 'کاربر دو',
+        datePublished: '2026-09-28T10:00:00Z',
+        reviewRating: { ratingValue: 4 },
+        reviewBody: 'خوب بود اما قیمت کمی بالا است.',
+      },
+    ],
+  }
+
+  it('includes aggregateRating when approved reviews exist', () => {
+    const jsonLd = buildProductJsonLd(
+      productWithReviews,
+      'https://digisalamat.life/products/asal-tabiei',
+    ) as any
+
+    expect(jsonLd.aggregateRating).toMatchObject({
+      '@type': 'AggregateRating',
+      ratingValue: 4.5,
+      ratingCount: 4,
+      bestRating: 5,
+      worstRating: 1,
+    })
+  })
+
+  it('includes individual review data', () => {
+    const jsonLd = buildProductJsonLd(
+      productWithReviews,
+      'https://digisalamat.life/products/asal-tabiei',
+    ) as any
+
+    expect(jsonLd.review).toHaveLength(2)
+    expect(jsonLd.review[0]).toMatchObject({
+      '@type': 'Review',
+      author: {
+        '@type': 'Person',
+        name: 'کاربر یک',
+      },
+      datePublished: '2026-09-29T10:00:00Z',
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: 5,
+        bestRating: 5,
+        worstRating: 1,
+      },
+      reviewBody: 'محصول عالی است.',
+      name: 'بسیار خوب',
+    })
+  })
+
+  it('omits aggregateRating when there are no reviews', () => {
+    const jsonLd = buildProductJsonLd(
+      { ...baseProduct, reviewSummary: null },
+      'https://digisalamat.life/products/asal-tabiei',
+    ) as any
+
+    expect(jsonLd).not.toHaveProperty('aggregateRating')
+    expect(jsonLd).not.toHaveProperty('review')
+  })
+
+  it('omits aggregateRating when reviewCount is zero', () => {
+    const jsonLd = buildProductJsonLd(
+      {
+        ...baseProduct,
+        reviewSummary: {
+          averageRating: 0,
+          reviewCount: 0,
+          ratingDistribution: [],
+        },
+      },
+      'https://digisalamat.life/products/asal-tabiei',
+    ) as any
+
+    expect(jsonLd).not.toHaveProperty('aggregateRating')
+    expect(jsonLd).not.toHaveProperty('review')
+  })
+
+  it('omits review when no approved reviews are provided', () => {
+    const jsonLd = buildProductJsonLd(
+      {
+        ...baseProduct,
+        reviewSummary: {
+          averageRating: 4.5,
+          reviewCount: 4,
+          ratingDistribution: [{ rating: 5, count: 4 }],
+        },
+        approvedReviews: [],
+      },
+      'https://digisalamat.life/products/asal-tabiei',
+    ) as any
+
+    expect(jsonLd.aggregateRating).toBeDefined()
+    expect(jsonLd).not.toHaveProperty('review')
+  })
+
+  it('does not expose private user information in reviews', () => {
+    const jsonLd = buildProductJsonLd(
+      productWithReviews,
+      'https://digisalamat.life/products/asal-tabiei',
+    ) as any
+
+    const reviewString = JSON.stringify(jsonLd.review)
+    expect(reviewString).not.toContain('email')
+    expect(reviewString).not.toContain('phone')
+    expect(reviewString).not.toContain('userId')
+  })
+})
+
+describe('buildProductStructuredData with reviews', () => {
+  it('includes aggregateRating and review in structured data nodes', () => {
+    const productWithReviews = {
+      ...baseProduct,
+      reviewSummary: {
+        averageRating: 4.5,
+        reviewCount: 4,
+        ratingDistribution: [{ rating: 5, count: 4 }],
+      },
+      approvedReviews: [
+        {
+          author: 'کاربر یک',
+          datePublished: '2026-09-29T10:00:00Z',
+          reviewRating: { ratingValue: 5 },
+          reviewBody: 'محصول عالی است.',
+        },
+      ],
+    }
+
+    const nodes = buildProductStructuredData(
+      productWithReviews,
+      'https://digisalamat.life/products/asal-tabiei',
+    ) as any[]
+
+    const productNode = nodes.find((n) => n['@type'] === 'Product')
+    expect(productNode.aggregateRating).toBeDefined()
+    expect(productNode.review).toHaveLength(1)
+  })
+
+  it('does not duplicate Product JSON-LD entities', () => {
+    const nodes = buildProductStructuredData(
+      baseProduct,
+      'https://digisalamat.life/products/asal-tabiei',
+    ) as any[]
+
+    const productNodes = nodes.filter((n) => n['@type'] === 'Product')
+    expect(productNodes).toHaveLength(1)
+  })
+})

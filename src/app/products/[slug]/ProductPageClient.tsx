@@ -2,10 +2,11 @@
 
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 
 import LoadingBar from '@/components/layout/LoadingBar'
 import Questions from '@/components/ui/Questions'
+import ProductReviewSection from '@/components/domain/shop/product/ProductReviewSection'
 
 import { useCart } from '@/features/shop/hooks/cart/useCart'
 import { useProductBySlug } from '@/features/shop/hooks/products/useProductBySlug'
@@ -18,6 +19,8 @@ import {
   IconType,
   ProductSummary,
 } from '@/features/shop/shop.types'
+
+import type { InitialSession } from './page'
 
 const ProductSwiper = dynamic(
   () => import('@/components/layout/ProductSwiper'),
@@ -438,10 +441,12 @@ export default function ProductPageClient({
   slug,
   initialProduct,
   initialRelatedProducts,
+  initialSession,
 }: {
   slug: string
   initialProduct: GetProductBySlugResponse
   initialRelatedProducts: ProductSummary[]
+  initialSession?: InitialSession
 }) {
   const { product, loading, error } = useProductBySlug(
     {
@@ -454,6 +459,24 @@ export default function ProductPageClient({
 
   const [isAdding, setIsAdding] = useState(false)
   const [addError, setAddError] = useState<string | null>(null)
+
+  const isAuthenticated = initialSession?.isAuthenticated ?? false
+  const currentUserId = initialSession?.userId ?? null
+
+  const [reviewSummary, setReviewSummary] = useState<{
+    averageRating: number
+    reviewCount: number
+    ratingDistribution: { rating: number; count: number; percentage: number }[]
+  } | undefined>(undefined)
+  const [existingReview, setExistingReview] = useState<{
+    id: string
+    authorName: string | null
+    rating: number
+    title: string | null
+    comment: string
+    status: string
+  } | null>(null)
+  const [reviewLoading, setReviewLoading] = useState(false)
 
   const categoryId = product?.categoryId ?? 0
 
@@ -473,6 +496,55 @@ export default function ProductPageClient({
   const description = product
     ? product.description?.trim() || product.solution?.trim() || ''
     : ''
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function fetchReviewData() {
+      if (!product) return
+
+      setReviewLoading(true)
+      try {
+        // Fetch rating summary
+        const summaryRes = await fetch(
+          `/api/shop/products/${product.slug}/reviews/summary`,
+          { credentials: 'include' }
+        )
+        if (summaryRes.ok) {
+          const summary = await summaryRes.json()
+          if (!cancelled) setReviewSummary(summary)
+        }
+
+        // Fetch existing user review if authenticated
+        if (isAuthenticated && currentUserId) {
+          try {
+            const meRes = await fetch(
+              `/api/shop/products/${product.slug}/reviews/me`,
+              { credentials: 'include' }
+            )
+            if (meRes.ok) {
+              const meData = await meRes.json()
+              if (!cancelled && meData.review) {
+                setExistingReview(meData.review)
+              }
+            }
+          } catch {
+            // Non-critical; fail silently
+          }
+        }
+      } catch {
+        // Review data is non-critical; fail silently
+      } finally {
+        if (!cancelled) setReviewLoading(false)
+      }
+    }
+
+    fetchReviewData()
+
+    return () => {
+      cancelled = true
+    }
+  }, [product, isAuthenticated, currentUserId])
 
   const handleAddToCart = useCallback(
     async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -703,8 +775,21 @@ export default function ProductPageClient({
           </main>
 
           {/* =================================================
-              MOBILE STICKY CART
+              PRODUCT REVIEWS
           ================================================== */}
+          {product && (
+            <ProductReviewSection
+              productId={product.id}
+              productSlug={product.slug}
+              isAuthenticated={isAuthenticated}
+              currentUserId={currentUserId}
+              existingReview={existingReview}
+              summary={reviewSummary}
+            />
+          )}
+        {/* =================================================
+            MOBILE STICKY CART
+        ================================================== */}
           <div className="fixed right-0 bottom-0 left-0 z-50 lg:hidden">
             <div className="bg-white/95 px-6 py-3 shadow-[0_-8px_30px_rgba(20,22,30,0.12)] backdrop-blur-md">
               <div className="flex items-center justify-between gap-4">
