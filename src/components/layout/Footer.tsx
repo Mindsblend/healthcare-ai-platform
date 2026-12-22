@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import Enamad from '../domain/shop/Enamad'
 
 const Footer = () => {
   return (
@@ -102,12 +103,7 @@ const Footer = () => {
               نماد الکترونیک
             </h3>
             <ul className="font-ray flex items-center justify-center space-y-2 text-sm">
-              <Image
-                src="/images/enamad.svg"
-                alt="enamad"
-                width={104}
-                height={94}
-              />
+              <Enamad />
             </ul>
           </div>
         </div>
