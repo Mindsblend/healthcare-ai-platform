@@ -63,7 +63,7 @@ export default async function ProductLayout({ children, params }: Props) {
             .filter(Boolean)
             .join(' ')
             .trim() ||
-          'کاربر',
+          '',
         datePublished: review.createdAt.toISOString(),
         reviewRating: {
           ratingValue: review.rating,

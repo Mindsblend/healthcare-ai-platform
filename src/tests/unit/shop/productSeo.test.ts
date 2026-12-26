@@ -196,7 +196,7 @@ describe('buildProductJsonLd with reviews', () => {
     expect(jsonLd.aggregateRating).toMatchObject({
       '@type': 'AggregateRating',
       ratingValue: 4.5,
-      ratingCount: 4,
+      reviewCount: 4,
       bestRating: 5,
       worstRating: 1,
     })

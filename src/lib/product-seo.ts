@@ -142,15 +142,19 @@ export function buildProductJsonLd(
       ? {
           '@type': 'AggregateRating',
           ratingValue: reviewSummary.averageRating,
-          ratingCount: reviewSummary.reviewCount,
+          reviewCount: reviewSummary.reviewCount,
           bestRating: 5,
           worstRating: 1,
         }
       : undefined
 
+  const validReviews = (product.approvedReviews ?? []).filter(
+    (review) => review.author && review.author.trim().length > 0,
+  )
+
   const reviews =
-    product.approvedReviews && product.approvedReviews.length > 0
-      ? product.approvedReviews.map((review) => ({
+    validReviews.length > 0
+      ? validReviews.map((review) => ({
           '@type': 'Review',
           author: {
             '@type': 'Person',
@@ -165,10 +169,6 @@ export function buildProductJsonLd(
           },
           reviewBody: review.reviewBody,
           ...(review.name ? { name: review.name } : {}),
-          publisher: {
-            '@type': 'Organization',
-            name: siteName,
-          },
         }))
       : undefined
 
